@@ -327,6 +327,194 @@
   .codex-school .row { color: #f0e2ba; }
   .codex-school .row .unseen { color: #9a865e; }
   .keys, .choice .tag { color: #c9ae72; }
+
+  /* ===== character-in-scene pass =====
+     Each Warden now stands inside a full painted bell-tower scene
+     (foreground props / midground character / background architecture,
+     moonlight and candle-glow on the figure) instead of an arched
+     bust portrait pasted over a backdrop. UI overlays the scene's
+     calmer lower edge on a glass gradient. */
+  #arena { border-radius: 18px; overflow: hidden; isolation: isolate;
+    border: 1px solid rgba(232,194,104,.65);
+    box-shadow: inset 0 0 0 1px rgba(23,17,38,.7), inset 0 0 60px rgba(0,0,0,.35),
+      0 14px 34px rgba(0,0,0,.6), 0 0 26px rgba(232,194,104,.16);
+    background: #171126; }
+  #scene { position: absolute; inset: 0; z-index: 0;
+    background-size: cover; background-position: 50% 26%; background-repeat: no-repeat;
+    filter: brightness(1.09) saturate(1.07) contrast(1.03);
+    transition: opacity .45s ease; }
+  #scene::after { content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(10,7,22,.20) 0%, transparent 26%, transparent 52%,
+        rgba(10,7,22,.52) 78%, rgba(7,5,16,.90) 100%),
+      radial-gradient(680px 340px at 50% 38%, transparent 55%, rgba(7,5,16,.34) 100%); }
+  #rough-frame { z-index: 3; opacity: .38; }
+  #warden { position: relative; z-index: 2; margin-top: auto; width: 100%;
+    padding: 34px 18px 10px;
+    background: linear-gradient(180deg, transparent, rgba(13,9,28,.55) 42%, rgba(10,7,22,.88)); }
+  #warden .face { display: none; }
+  #warden .name { margin-top: 0; font-size: 27px; letter-spacing: .06em;
+    text-shadow: 0 2px 12px rgba(0,0,0,.95), 0 0 26px rgba(232,194,104,.35); }
+  #warden .title-line { color: #e8d5a0; font-size: 13.5px; text-shadow: 0 1px 6px #000; }
+  #warden .hpbar { width: 420px; height: 18px; }
+  #warden .hpbar .num { line-height: 18px; font-size: 12.5px; }
+  #opp-hand { margin-top: 6px; }
+  #opp-hand .back { width: 29px; height: 40px; }
+  #intent { margin-top: 6px; backdrop-filter: blur(2px); }
+  #forecast { display: inline-block; margin-top: 6px; backdrop-filter: blur(2px); }
+  /* title and settlement share the painted scenes */
+  #title { background:
+      linear-gradient(180deg, rgba(10,7,22,.42), rgba(10,7,22,.18) 42%, rgba(7,5,16,.78)),
+      url('art/scene-8.jpg') center 16%/auto 112% no-repeat; }
+  #settle { gap: 8px; padding: 14px 30px 12px; }
+  #settle h2 { font-size: 36px; }
+  #settle .ledger-table { font-size: 15.5px; line-height: 1.58; padding-top: 10px; }
+  #settle-face img { width: 500px; height: 116px; object-fit: cover; object-position: 50% 24%;
+    border-radius: 16px; border: 2px solid rgba(232,194,104,.8);
+    box-shadow: 0 0 0 4px rgba(23,17,38,.7), 0 0 30px rgba(232,194,104,.4), 0 14px 30px rgba(0,0,0,.75);
+    filter: brightness(1.12) saturate(1.07); }
+
+  /* ===== combat FX pass: warden signature moves + school hits =====
+     Code-drawn DOM particles (feathers, coins, bubbles, thorns, claw
+     slashes, embers, eclipse rings, bell shockwaves) animated with
+     GSAP over the painted scene. Pointer-transparent, capped counts,
+     and kept above the scene but below the hand, so the red MARKED
+     frame and all numbers stay readable. */
+  #fx-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+  #fx-flash { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(255,243,214,.95), rgba(232,194,104,.45) 45%, transparent 75%); }
+  .fx-p { position: absolute; pointer-events: none; will-change: transform, opacity; }
+  .fx-feather { width: 10px; height: 26px; border-radius: 100% 4px 100% 4px;
+    background: linear-gradient(160deg, #fff6dc, #cbb37a 60%, #8a6d3b);
+    box-shadow: 0 0 8px rgba(255,243,214,.55); }
+  .fx-coin { width: 15px; height: 15px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3d6, #e8c268 55%, #9a742f);
+    box-shadow: inset 0 0 0 2px rgba(122,84,20,.65), 0 0 10px rgba(232,194,104,.8); }
+  .fx-bubble { border-radius: 50%; border: 2px solid rgba(159,216,255,.9);
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.85), rgba(79,168,224,.18) 55%, rgba(79,168,224,.35));
+    box-shadow: 0 0 10px rgba(79,168,224,.65); }
+  .fx-thorn { width: 9px; height: 30px; background: linear-gradient(180deg, #d8ffb0, #7ec850 55%, #2f5e1e);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: drop-shadow(0 0 6px rgba(126,200,80,.8)); }
+  .fx-claw { width: 7px; height: 92px; border-radius: 999px;
+    background: linear-gradient(180deg, transparent, #f4e9ff 22%, #b48ae0 70%, transparent);
+    box-shadow: 0 0 16px rgba(180,138,224,.95); }
+  .fx-ember { border-radius: 50% 50% 50% 4px;
+    background: radial-gradient(circle at 40% 35%, #fff3d6, #ffb45e 45%, #e0654f 78%, transparent);
+    box-shadow: 0 0 14px rgba(255,140,80,.95); }
+  .fx-drop { width: 11px; height: 17px; border-radius: 50% 50% 60% 60% / 35% 35% 65% 65%;
+    background: linear-gradient(180deg, #cfeeff, #4fa8e0); box-shadow: 0 0 10px rgba(79,168,224,.8); }
+  .fx-shard { width: 10px; height: 24px; background: linear-gradient(180deg, #e8ecff, #8a93b8 60%, #2b3350);
+    clip-path: polygon(50% 0, 100% 78%, 62% 100%, 0 72%); filter: drop-shadow(0 0 7px rgba(138,147,184,.9)); }
+  .fx-ring { border-radius: 50%; border: 3px solid; background: transparent; }
+  .fx-slash { width: 150px; height: 6px; border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #fff 35%, var(--fxc, #ffd97a) 65%, transparent);
+    box-shadow: 0 0 18px var(--fxc, #ffd97a); }
+  .fx-banner { position: absolute; left: 50%; top: 34%; transform: translate(-50%,-50%);
+    z-index: 5; pointer-events: none; text-align: center; white-space: nowrap;
+    font-size: 30px; letter-spacing: .28em; text-transform: uppercase; color: #fff3d6;
+    text-shadow: 0 2px 16px #000, 0 0 34px var(--fxc, #e8c268); }
+  .fx-banner small { display: block; font-size: 13px; letter-spacing: .34em; color: #ffd97a; margin-top: 4px; }
+  #intent.telegraph { border-color: #ff3b30; color: #ffe1de;
+    animation: telegraphpulse .8s ease-in-out infinite; }
+  @keyframes telegraphpulse {
+    0%,100% { box-shadow: 0 0 0 2px rgba(255,59,48,.35), 0 0 14px rgba(255,59,48,.5); }
+    50% { box-shadow: 0 0 0 5px rgba(255,59,48,.65), 0 0 30px rgba(255,59,48,.95); }
+  }
+  #scene { will-change: transform, filter; }
+  /* ===== player: the Bell-Ringer, foreground left =====
+     Painted at Warden level (same indigo/gold detail), cut out and
+     standing in the scene's left foreground so the eye reads a duel
+     diagonal: ringer lower-left, Warden centre. Sits above the scene
+     and FX, below nothing interactive; pointer-transparent and clear
+     of the hand, intent bar and MARKED frame. */
+  #player { position: absolute; left: 2px; bottom: 58px; z-index: 3;
+    height: min(62%, 312px); pointer-events: none;
+    filter: brightness(1.14) saturate(1.06) drop-shadow(0 14px 18px rgba(0,0,0,.72)) drop-shadow(0 0 18px rgba(232,194,104,.28));
+    transform-origin: 50% 92%; will-change: transform, filter; }
+  #player img { height: 100%; display: block; }
+  #player::after { content: ''; position: absolute; left: 12%; right: 8%; bottom: -7px;
+    height: 18px; border-radius: 50%; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.62), transparent 70%); }
+  #player-plate { position: absolute; left: 16px; bottom: 40px; z-index: 3;
+    pointer-events: none; font-size: 10.5px; letter-spacing: .22em; color: #e8d5a0;
+    text-shadow: 0 1px 6px #000, 0 0 14px rgba(232,194,104,.4); }
+  @media (max-width: 900px) {
+    #player { height: min(48%, 220px); bottom: 74px; }
+    #player-plate { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #intent.telegraph, .card.marked { animation: none; }
+  }
+
+  /* ===== 3D arena prototype (?3d=1): three.js diorama replaces the
+     painted scene + player cut-out; UI/hand logic unchanged ===== */
+  #scene3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: none; }
+  body.mode-3d #scene3d { display: block; }
+  body.mode-3d #scene, body.mode-3d #player, body.mode-3d #player-plate { display: none !important; }
+  body.mode-3d #warden { background: linear-gradient(180deg, transparent, rgba(13,9,28,.42) 46%, rgba(10,7,22,.82)); }
+
+  /* ===== layered-sprite arena (?layered=1) =====
+     Background painting / Warden character layer / foreground fog,
+     each moving at its own rate: the character breathes, lunges on
+     its move, recoils when hit and falls when beaten, while the
+     painted scene stays a backdrop. Same indigo/gold art, gold rim
+     light and a ground shadow fuse the cut-out into the scene. */
+  #layer-warden, #layer-fog { display: none; }
+  body.mode-layered #layer-warden { display: block; position: absolute; z-index: 1;
+    left: 50%; bottom: 94px; height: 80%; pointer-events: none;
+    transform: translateX(-50%); transform-origin: 50% 96%;
+    filter: brightness(1.1) saturate(1.05)
+      drop-shadow(18px 20px 22px rgba(0,0,0,.78))
+      drop-shadow(0 0 26px rgba(232,194,104,.30));
+    will-change: transform, filter, opacity; }
+  body.mode-layered #layer-warden img { height: 100%; display: block; }
+  body.mode-layered #layer-warden::after { content: ''; position: absolute;
+    left: 14%; right: 2%; bottom: -4px; height: 30px; border-radius: 50%; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.72), transparent 70%); }
+  body.mode-layered #layer-fog { display: block; position: absolute; inset: auto -6% -4% -6%;
+    height: 46%; z-index: 3; pointer-events: none; opacity: .85;
+    background:
+      radial-gradient(420px 120px at 22% 88%, rgba(180,170,230,.20), transparent 70%),
+      radial-gradient(520px 140px at 62% 96%, rgba(160,150,220,.24), transparent 70%),
+      radial-gradient(300px 90px at 88% 84%, rgba(255,180,90,.13), transparent 70%),
+      linear-gradient(180deg, transparent 30%, rgba(16,12,34,.55) 100%);
+    will-change: transform; }
+  /* protagonist out of the scene: independent framed portrait slot
+     bottom-left, status feedback only, never blocking the arena */
+  body.mode-layered #player { left: 12px; bottom: 42px; width: 104px; height: 132px;
+    z-index: 5; overflow: hidden; border-radius: 14px;
+    border: 2px solid rgba(232,194,104,.85);
+    background: radial-gradient(120px 150px at 50% 18%, rgba(70,55,120,.9), rgba(16,12,34,.96) 75%);
+    box-shadow: 0 0 0 3px rgba(23,17,38,.75), 0 10px 26px rgba(0,0,0,.7),
+      0 0 22px rgba(232,194,104,.28), inset 0 0 24px rgba(0,0,0,.55); }
+  body.mode-layered #player img { height: 215%; width: auto; max-width: none;
+    transform: translateX(-34%); filter: brightness(1.12) saturate(1.05); }
+  body.mode-layered #player::after { display: none; }
+  body.mode-layered #player-plate { left: 12px; bottom: 42px; width: 104px; z-index: 6;
+    text-align: center; font-size: 8.5px; letter-spacing: .14em; padding: 3px 0 4px;
+    background: linear-gradient(180deg, transparent, rgba(7,5,16,.88) 45%);
+    border-radius: 0 0 12px 12px; }
+  /* keep each Warden's own painted backdrop crisp for a real sense
+     of place: no blur, only one step darker than the character layer */
+  body.mode-layered #scene { background-position: 50% 42%; transform: scale(1.02);
+    filter: brightness(.84) saturate(.96) contrast(1.04); }
+  /* ultimate letterbox bars for the slow-motion beat */
+  /* ===== protagonist picker: male / female Bell-Ringer ===== */
+  #ringer-pick { display: flex; gap: 14px; justify-content: center; margin: 2px 0 4px; }
+  .ringer-card { width: 104px; padding: 6px 6px 5px; cursor: pointer; border-radius: 14px;
+    border: 2px solid rgba(200,164,92,.45); color: #e8d5a0; font: inherit; font-size: 11px;
+    letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+    background: linear-gradient(170deg, rgba(52,40,82,.82), rgba(20,14,40,.9));
+    transition: border-color .18s, box-shadow .18s, transform .18s; }
+  .ringer-card img { width: 100%; height: 112px; object-fit: cover; object-position: 50% 8%;
+    border-radius: 9px; display: block; margin-bottom: 5px; filter: brightness(1.1); }
+  .ringer-card:hover { transform: translateY(-2px); }
+  .ringer-card.on { border-color: #ffd97a; color: #fff3d6;
+    box-shadow: 0 0 0 2px rgba(255,217,122,.35), 0 0 26px rgba(232,194,104,.55); }
+  body.mode-layered #player { cursor: pointer; pointer-events: auto; }
+  #fx-bars { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+  #fx-bars i { position: absolute; left: 0; right: 0; height: 0; background: #05030d; display: block; }
+  #fx-bars i:first-child { top: 0; } #fx-bars i:last-child { bottom: 0; }
 </style>
 </head>
 <body>
@@ -339,6 +527,7 @@
   </defs></svg>
   <div id="pixi-bg"></div>
   <div id="particles"></div>
+  <div id="fx-flash" aria-hidden="true"></div>
 
   <section id="title" class="screen on">
     <div class="banner">432 Cards · 48 Bases × 9 Forms · 6 Schools · 12 Relics · 9 House Rules · 8 Wardens</div>
@@ -351,6 +540,10 @@
       Warden <b style="color:#ff8a7a"><i data-lucide="crosshair"></i> marks one card in your hand</b>: play it to save
       it, or watch it shatter at turn's end.</p>
     <div class="schools-row" id="title-schools"></div>
+    <div id="ringer-pick" role="radiogroup" aria-label="Choose your Bell-Ringer">
+      <button class="ringer-card" data-ringer="male" role="radio"><img src="art/player.png" alt="">He · Ringer</button>
+      <button class="ringer-card" data-ringer="female" role="radio"><img src="art/player-female.png" alt="">She · Ringer</button>
+    </div>
     <button id="start-btn">Ring the first bell — begin</button>
     <div class="keys">Mouse or keys 1–7 play cards · E ends turn · C opens the codex · M mutes</div>
   </section>
@@ -369,6 +562,13 @@
     </div>
     <div id="table">
       <div id="arena">
+        <div id="scene" role="img" aria-label="The Warden in the bell tower"></div>
+        <div id="layer-warden" aria-hidden="true"><img id="layer-warden-img" alt=""></div>
+        <div id="layer-fog" aria-hidden="true"></div>
+        <div id="fx-layer" aria-hidden="true"></div>
+        <div id="fx-bars" aria-hidden="true"><i></i><i></i></div>
+        <div id="player" role="button" tabindex="0" title="Click to swap Bell-Ringer" aria-label="You, the Bell-Ringer. Click to swap."><img id="player-img" src="art/player.png" alt=""></div>
+        <div id="player-plate">THE BELL-RINGER · YOU</div>
         <canvas id="rough-frame" width="980" height="470"></canvas>
         <div id="warden">
           <div class="face" id="warden-face"><div id="halo"></div><div id="portrait"></div></div>
@@ -830,7 +1030,7 @@ function floatNum(text, color, x, y) {
   el.className = 'float-num'; el.textContent = text; el.style.color = color;
   el.style.left = x + 'px'; el.style.top = y + 'px';
   $('arena').appendChild(el);
-  if (window.gsap) gsap.to(el, { y: -64, opacity: 0, duration: 1.1, onComplete: () => el.remove() });
+  if (window.gsap) gsap.fromTo(el, { scale: 1.7 }, { scale: 1, y: -64, opacity: 0, duration: 1.1, ease: 'power2.out', onComplete: () => el.remove() });
   else setTimeout(() => el.remove(), 900);
 }
 function addScore(n, why) {
@@ -838,6 +1038,454 @@ function addScore(n, why) {
   S.score += gained;
   if (why) logLine('+' + gained + ' score — ' + why);
   return gained;
+}
+
+/* ================= combat FX =================
+   Every Warden owns a signature move (particle shape, colour, sound,
+   shake weight); every school hits in its own element. All code-drawn
+   DOM + GSAP, counts capped so a turn never drops frames, and the FX
+   layer sits below the hand so MARKED stays unmistakable. The final
+   Warden's heaviest strike is a two-beat ultimate: telegraphed on the
+   intent strip during your turn, then released with a full-screen
+   bell toll, flash and shockwave rings. */
+const REDUCED_MOTION = window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WARDEN_FX = [
+  { move: 'Vesper Feathers', form: 'feather-rain', shape: 'feather', color: '#f2e7cf', n: 16, shake: 4, freq: 880, type: 'triangle' },
+  { move: 'Audit of Coins', form: 'coin-rain', shape: 'coin', color: '#e8c268', n: 18, shake: 5, freq: 1320, type: 'square' },
+  { move: 'Undertow Surge', form: 'surge', shape: 'bubble', color: '#4fa8e0', n: 20, shake: 5, freq: 330, type: 'sine' },
+  { move: 'Briar Crown', form: 'vines', shape: 'thorn', color: '#7ec850', n: 18, shake: 6, freq: 440, type: 'sawtooth' },
+  { move: 'Moonlit Claws', form: 'claws', shape: 'claw', color: '#b48ae0', n: 3, shake: 7, freq: 990, type: 'triangle' },
+  { move: 'Winter Pyre', form: 'pillar', shape: 'ember', color: '#e0654f', n: 24, shake: 8, freq: 196, type: 'sawtooth' },
+  { move: 'Eclipse Absolution', form: 'eclipse', shape: 'shard', color: '#8a93b8', n: 20, shake: 9, freq: 147, type: 'sine' },
+  { move: 'The Ninth Toll', form: 'toll', shape: 'ring', color: '#ffd97a', n: 26, shake: 14, freq: 98, type: 'sine' },
+];
+const SCHOOL_FX = {
+  ember: { shape: 'ember', n: 14 }, tide: { shape: 'drop', n: 14 },
+  thorn: { shape: 'thorn', n: 12 }, gilt: { shape: 'coin', n: 14 },
+  echo: { shape: 'ring', n: 3 }, void: { shape: 'shard', n: 14 },
+};
+function fxLayer() { return $('fx-layer'); }
+function arenaSize() {
+  const a = $('arena');
+  return { w: a.clientWidth || 980, h: a.clientHeight || 470 };
+}
+function spawnFx(shape, color, count, opts) {
+  opts = opts || {};
+  if (!window.gsap || REDUCED_MOTION) return;
+  const layer = fxLayer(); if (!layer) return;
+  const { w, h } = arenaSize();
+  const cx = opts.x != null ? opts.x : w / 2, cy = opts.y != null ? opts.y : h * 0.38;
+  const spread = opts.spread || 150;
+  const n = Math.min(count, 30);
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'fx-p fx-' + shape;
+    if (shape === 'bubble' || shape === 'ember') {
+      const s = 8 + Math.random() * 18;
+      el.style.width = s + 'px'; el.style.height = s + 'px';
+    }
+    if (shape === 'ring') {
+      const s = 26 + i * 22;
+      el.style.width = s + 'px'; el.style.height = s + 'px';
+      el.style.borderColor = color;
+      el.style.boxShadow = '0 0 18px ' + color;
+    }
+    el.style.left = (cx + (Math.random() - 0.5) * spread) + 'px';
+    el.style.top = (cy + (Math.random() - 0.5) * spread * 0.55) + 'px';
+    layer.appendChild(el);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = shape === 'ring' ? 0 : 60 + Math.random() * 150;
+    const fall = shape === 'feather' || shape === 'coin' ? 120 + Math.random() * 90
+      : shape === 'bubble' ? -(90 + Math.random() * 80)
+      : shape === 'drop' ? 70 + Math.random() * 60 : 0;
+    gsap.fromTo(el,
+      { x: 0, y: 0, opacity: 1, scale: shape === 'ring' ? 0.35 : 0.7 + Math.random() * 0.7,
+        rotation: shape === 'claw' ? 38 : Math.random() * 70 - 35 },
+      { x: Math.cos(ang) * dist + (shape === 'claw' ? -70 : 0),
+        y: Math.sin(ang) * dist * 0.6 + fall + (shape === 'claw' ? 80 : 0),
+        opacity: 0, scale: shape === 'ring' ? 3.4 : 1,
+        rotation: shape === 'feather' || shape === 'coin' ? Math.random() * 420 - 210 : '+=40',
+        duration: shape === 'ring' ? 0.95 : 0.75 + Math.random() * 0.55,
+        delay: (opts.delay || 0) + i * (shape === 'claw' ? 0.09 : 0.016),
+        ease: shape === 'ring' ? 'power2.out' : 'power1.out',
+        onComplete: () => el.remove() });
+  }
+}
+function fxSlash(color, big, at) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  const layer = fxLayer(); if (!layer) return;
+  const { w, h } = arenaSize();
+  for (let i = 0; i < (big ? 3 : 1); i++) {
+    const el = document.createElement('div');
+    el.className = 'fx-p fx-slash';
+    el.style.setProperty('--fxc', color);
+    el.style.left = ((at ? at.x : w / 2) - 75 + (i - 1) * 34) + 'px';
+    el.style.top = ((at ? at.y : h * 0.36) + (i - 1) * 30) + 'px';
+    if (big) el.style.width = '230px';
+    layer.appendChild(el);
+    gsap.fromTo(el, { scaleX: 0, opacity: 1, rotation: -32 },
+      { scaleX: 1, opacity: 0, duration: 0.42, delay: i * 0.07,
+        ease: 'power3.out', onComplete: () => el.remove() });
+  }
+}
+function fxBanner(text, sub, color) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  const layer = fxLayer(); if (!layer) return;
+  const el = document.createElement('div');
+  el.className = 'fx-banner';
+  el.style.setProperty('--fxc', color);
+  el.innerHTML = text + (sub ? '<small>' + sub + '</small>' : '');
+  layer.appendChild(el);
+  gsap.fromTo(el, { opacity: 0, scale: 1.25, letterSpacing: '.5em' },
+    { opacity: 1, scale: 1, letterSpacing: '.28em', duration: 0.32, ease: 'power2.out' });
+  gsap.to(el, { opacity: 0, y: -26, duration: 0.45, delay: 0.85,
+    onComplete: () => el.remove() });
+}
+function sceneShake(power) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  const scene = $('scene');
+  gsap.killTweensOf(scene);
+  const baseScale = 1.02;
+  const tl = gsap.timeline({ onComplete: () => gsap.set(scene, { x: 0, y: 0, scale: baseScale }) });
+  tl.set(scene, { scale: 1.045 });
+  for (let i = 0; i < 6; i++)
+    tl.to(scene, { x: (Math.random() - 0.5) * 2 * power,
+      y: (Math.random() - 0.5) * 1.4 * power, duration: 0.045 });
+  tl.to(scene, { x: 0, y: 0, scale: baseScale, duration: 0.16, ease: 'power2.out' });
+}
+/* hit-stop: 60-90ms freeze-frame on impact, the cheapest
+   game-feel trick champions use; scales with shake weight */
+function hitStop(power) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  const arena = $('arena'); if (!arena) return;
+  gsap.fromTo(arena, { scale: 1.012 }, { scale: 1, duration: 0.22,
+    delay: Math.min(0.09, 0.04 + power * 0.006), ease: 'power2.out',
+    clearProps: 'scale' });
+}
+function screenFlash(strength) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  gsap.fromTo('#fx-flash', { opacity: strength || 0.55 },
+    { opacity: 0, duration: 0.55, ease: 'power2.out' });
+}
+function sceneHitFlash(color) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  const layered = document.body.classList.contains('mode-layered');
+  gsap.fromTo('#scene',
+    { filter: 'brightness(1.3) saturate(1.25) drop-shadow(0 0 26px ' + color + ')' },
+    { filter: layered ? 'brightness(.84) saturate(.96) contrast(1.04)'
+        : 'brightness(1.09) saturate(1.07) contrast(1.03)', duration: 0.5,
+      ease: 'power2.out', clearProps: 'filter' });
+}
+
+/* ===== targeted FX anchors: effects fly between the two fighters,
+   never as a global wash. Anchors read the live DOM rects, so the
+   trajectory lands on the player's chest / the Warden's chest in
+   every mode and window size. ===== */
+function fxAnchor(who) {
+  const arena = $('arena'), el = $(who === 'player' ? 'player' : 'layer-warden');
+  const { w, h } = arenaSize();
+  /* skills release globally at arena centre, never locked onto the
+     protagonist portrait slot */
+  if (who === 'center') return { x: w * 0.5, y: h * 0.42, top: h * 0.3, headX: w * 0.5 };
+  if (!arena || !el || !el.offsetParent && who === 'warden' && !document.body.classList.contains('mode-layered'))
+    return who === 'player' ? { x: w * 0.14, y: h * 0.58 } : { x: w * 0.56, y: h * 0.36 };
+  const a = arena.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (!r.width) return who === 'player' ? { x: w * 0.14, y: h * 0.58 } : { x: w * 0.56, y: h * 0.36 };
+  return who === 'player'
+    ? { x: r.left - a.left + r.width * 0.55, y: r.top - a.top + r.height * 0.34,
+        top: r.top - a.top, headX: r.left - a.left + r.width * 0.5 }
+    : { x: r.left - a.left + r.width * 0.5, y: r.top - a.top + r.height * 0.36,
+        top: r.top - a.top, headX: r.left - a.left + r.width * 0.5 };
+}
+/* signature impact form at the target's body — each Warden/school
+   lands differently: feather rain, coin rain, surge wave, vines,
+   claw slashes, fire pillar, eclipse ring, bell shockwave */
+function impactForm(form, color, at, big) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  const layer = fxLayer(); if (!layer) return;
+  const { h } = arenaSize();
+  if (form === 'claws' || form === 'slash') { fxSlash(color, true, at); spawnFx('claw', color, 3, { x: at.x, y: at.y, spread: 60 }); return; }
+  if (form === 'pillar') { /* fire pillar erupting under the target */
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement('div'); el.className = 'fx-p fx-ember';
+      const sz = 12 + Math.random() * 22; el.style.width = sz + 'px'; el.style.height = sz * 1.7 + 'px';
+      el.style.left = (at.x + (Math.random() - 0.5) * 110) + 'px';
+      el.style.top = (at.y + 90) + 'px'; layer.appendChild(el);
+      gsap.fromTo(el, { y: 0, opacity: 1, scale: 0.6 },
+        { y: -(190 + Math.random() * 130), x: (Math.random() - 0.5) * 60, opacity: 0,
+          scale: 1.5, duration: 0.62, delay: i * 0.018, ease: 'power2.out',
+          onComplete: () => el.remove() });
+    }
+    spawnFx('ring', color, 2, { x: at.x, y: at.y + 80, spread: 10 }); return;
+  }
+  if (form === 'vines') { /* thorn vines bursting up around the target */
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement('div'); el.className = 'fx-p fx-thorn';
+      el.style.height = (70 + Math.random() * 90) + 'px';
+      el.style.left = (at.x + (Math.random() - 0.5) * 170) + 'px';
+      el.style.top = (at.y + 110) + 'px'; layer.appendChild(el);
+      gsap.fromTo(el, { y: 90, opacity: 0, rotation: (Math.random() - 0.5) * 50 },
+        { y: -30, opacity: 1, duration: 0.3, delay: i * 0.025, ease: 'power3.out',
+          onComplete: () => gsap.to(el, { opacity: 0, y: 50, duration: 0.45, onComplete: () => el.remove() }) });
+    }
+    spawnFx('thorn', color, 10, { x: at.x, y: at.y, spread: 130 }); return;
+  }
+  if (form === 'feather-rain' || form === 'coin-rain') {
+    spawnFx(form === 'coin-rain' ? 'coin' : 'feather', color, 24,
+      { x: at.x, y: at.y - 130, spread: 190 }); return;
+  }
+  if (form === 'surge') {
+    spawnFx('bubble', color, 22, { x: at.x, y: at.y + 40, spread: 190 });
+    spawnFx('drop', color, 14, { x: at.x, y: at.y - 60, spread: 160 });
+    spawnFx('ring', color, 2, { x: at.x, y: at.y + 70, spread: 10 }); return;
+  }
+  if (form === 'eclipse') {
+    spawnFx('ring', '#2b3350', 3, { x: at.x, y: at.y, spread: 6 });
+    spawnFx('shard', color, 20, { x: at.x, y: at.y, spread: 150 }); return;
+  }
+  if (form === 'toll' || form === 'ring') {
+    spawnFx('ring', color, big ? 5 : 3, { x: at.x, y: at.y, spread: 8 });
+    spawnFx('shard', color, 16, { x: at.x, y: at.y, spread: 160 }); return;
+  }
+  spawnFx('ember', color, 16, { x: at.x, y: at.y, spread: 140 });
+}
+/* the final Warden's heaviest strike is the ultimate */
+function isUltimate(it) {
+  if (!S || !B || S.round !== 7 || !it || it.kind !== 'attack') return false;
+  /* judged on the printed base strike, so Weak/block never hide the tell */
+  return WARDENS[7].atk[B.intentIdx % WARDENS[7].atk.length] >=
+    Math.max(...WARDENS[7].atk);
+}
+function wardenMoveFx(it) {
+  if (window.__fx3d && it.kind === 'attack') { if (isUltimate(it)) window.__fx3d.toll(); else window.__fx3d.wardenAttack((WARDEN_FX[S.round]||{}).color); }
+  const fx = WARDEN_FX[S.round] || WARDEN_FX[0];
+  const { w, h } = arenaSize();
+  if (it.kind === 'guard') {
+    wardenLayerFx('guard');
+    const gAt = fxAnchor('warden');
+    spawnFx('ring', '#a7e08a', 3, { x: gAt.x, y: gAt.y, spread: 8 });
+    spawnFx('bubble', '#a7e08a', 10, { x: gAt.x, y: gAt.y + 30, spread: 150 });
+    tone(392, 0.35, 'sine', 0.06);
+    return;
+  }
+  if (it.kind === 'curse') {
+    wardenLayerFx('curse');
+    fxProjectile('#b48ae0', false, 'shard');
+    const cAt = fxAnchor('center');
+    setTimeout(() => impactForm('eclipse', '#b48ae0', cAt), REDUCED_MOTION ? 0 : 460);
+    fxBanner('Cursed', B.warden.name + ' bends your next hand', '#b48ae0');
+    tone(233, 0.6, 'triangle', 0.07);
+    setTimeout(() => tone(175, 0.7, 'triangle', 0.06), 160);
+    return;
+  }
+  /* attack: signature particles fly from the Warden toward your hand */
+  if (isUltimate(it)) {
+    /* beat two — charge in slow motion, then the slam */
+    ultimateFx();
+    return;
+  }
+  wardenLayerFx('attack');
+  /* global release: the signature move flies from the Warden to
+     the arena centre and bursts there, not onto the protagonist */
+  fxProjectile(fx.color, false, fx.shape);
+  const pAt = fxAnchor('center');
+  /* anticipation tick, then impact-synced hit: sound lands WITH
+     the burst (champion lesson), plus a 70ms hit-stop freeze */
+  tone(fx.freq * 1.5, 0.12, fx.type, 0.03);
+  setTimeout(() => {
+    impactForm(fx.form, fx.color, pAt, S.round >= 5);
+    sceneShake(fx.shake); hitStop(fx.shake);
+    burst(pAt.x, pAt.y, fx.color);
+    tone(fx.freq, 0.32, fx.type, 0.085);
+    setTimeout(() => tone(fx.freq * 0.66, 0.4, fx.type, 0.06), 90);
+  }, REDUCED_MOTION ? 0 : 460);
+  if (S.round >= 4) fxBanner(fx.move, B.warden.name, fx.color);
+}
+function schoolHitFx(school, amount) {
+  if (window.__fx3d) window.__fx3d.attack(SCHOOLS[school] && SCHOOLS[school].color);
+  const fx = SCHOOL_FX[school];
+  if (!fx) return;
+  const color = SCHOOLS[school].color;
+  const { h } = arenaSize();
+  /* your card's element releases at arena centre and flies to the
+     Warden, landing on its body in the school's own form */
+  fxProjectile(color, true, fx.shape);
+  const wAt = fxAnchor('warden');
+  const form = { ember: 'pillar', tide: 'surge', thorn: 'vines',
+    gilt: 'coin-rain', echo: 'ring', void: 'eclipse' }[school];
+  setTimeout(() => {
+    wardenLayerFx('hurt');
+    impactForm(form, color, wAt, amount >= 14);
+    if (amount >= 14) { fxSlash(color, true, wAt); hitStop(9); }
+    burst(wAt.x, wAt.y, color);
+    tone(160 + Math.min(amount, 24) * 9, 0.2, 'triangle', 0.08);
+  }, REDUCED_MOTION ? 0 : 420);
+  if (school === 'echo') tone(784, 0.5, 'sine', 0.07);
+}
+
+/* player Bell-Ringer reactions: idle breath, cast, hurt, save,
+   victory, defeat — GSAP over the painted cut-out */
+let playerIdle = null;
+function playerFx(kind) {
+  const el = $('player'); if (!el || !window.gsap || REDUCED_MOTION) return;
+  if (playerIdle) { playerIdle.kill(); playerIdle = null; }
+  const idle = () => {
+    playerIdle = gsap.to(el, { y: -5, rotation: 0.6, duration: 1.9,
+      ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  };
+  gsap.killTweensOf(el);
+  if (kind === 'idle') { gsap.set(el, { x: 0, y: 0, rotation: 0, opacity: 1, filter: '' }); idle(); return; }
+  if (kind === 'cast') {
+    gsap.timeline({ onComplete: idle })
+      .to(el, { x: 14, y: -8, rotation: -3.5, duration: 0.16, ease: 'power2.out' })
+      .to(el, { x: 4, y: 0, rotation: 1.5, duration: 0.34, ease: 'power2.inOut' })
+      .to(el, { x: 0, rotation: 0, duration: 0.3 });
+  } else if (kind === 'save') {
+    gsap.timeline({ onComplete: idle })
+      .to(el, { y: -14, rotation: -2, filter: 'drop-shadow(0 0 30px rgba(255,217,122,.95)) brightness(1.35)', duration: 0.22 })
+      .to(el, { y: 0, rotation: 0, filter: '', duration: 0.55, ease: 'power2.out', clearProps: 'filter' });
+  } else if (kind === 'hurt') {
+    gsap.timeline({ onComplete: idle })
+      .to(el, { x: -12, rotation: 3, filter: 'brightness(1.5) sepia(1) hue-rotate(-45deg) drop-shadow(0 0 22px rgba(255,59,48,.9))', duration: 0.09 })
+      .to(el, { x: 5, rotation: -1.5, duration: 0.12 })
+      .to(el, { x: 0, rotation: 0, filter: '', duration: 0.35, clearProps: 'filter' });
+  } else if (kind === 'victory') {
+    gsap.timeline()
+      .to(el, { y: -20, rotation: -4, filter: 'drop-shadow(0 0 34px rgba(255,217,122,.95)) brightness(1.3)', duration: 0.4, ease: 'power2.out' })
+      .to(el, { y: -8, rotation: -2, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: 1 });
+  } else if (kind === 'defeat') {
+    gsap.to(el, { y: 16, rotation: -7, opacity: 0.5,
+      filter: 'grayscale(.9) brightness(.65)', duration: 0.9, ease: 'power2.in' });
+  }
+}
+
+/* ================= layered-sprite arena (?layered=1) =================
+   Background / Warden layer / foreground fog at three parallax
+   rates. The character itself acts: breathes idle, lunges toward
+   the player on its move, recoils flashing red when hit, charges
+   the ultimate in a slow-motion letterbox beat, then slams it. */
+const LAYERED = !new URLSearchParams(location.search).has('classic');
+if (LAYERED) document.body.classList.add('mode-layered');
+let wardenIdle = null, fogIdle = null;
+function wardenLayerFx(kind) {
+  if (!LAYERED) return;
+  const el = $('layer-warden');
+  if (!el || !window.gsap || REDUCED_MOTION) return;
+  gsap.set(el, { xPercent: -50 });
+  if (wardenIdle) { wardenIdle.kill(); wardenIdle = null; }
+  const idle = () => {
+    wardenIdle = gsap.to(el, { y: -7, scale: 1.012, duration: 2.3,
+      ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    if (!fogIdle) fogIdle = gsap.to('#layer-fog', { x: 26, duration: 7,
+      ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  };
+  gsap.killTweensOf(el);
+  if (kind === 'idle') {
+    gsap.set(el, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, filter: '' });
+    idle(); return;
+  }
+  if (kind === 'attack') { /* lunge at the player, left and larger */
+    gsap.timeline({ onComplete: idle })
+      .to(el, { x: 26, y: 4, scale: 0.985, duration: 0.16, ease: 'power2.out' })
+      .to(el, { x: -58, y: -14, scale: 1.075, rotation: -1.6, duration: 0.2, ease: 'power3.in' })
+      .to(el, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.55, ease: 'power2.out' });
+  } else if (kind === 'hurt') {
+    gsap.timeline({ onComplete: idle })
+      .to(el, { x: 34, rotation: 2.2,
+        filter: 'brightness(1.85) sepia(1) hue-rotate(-48deg) drop-shadow(0 0 34px rgba(255,59,48,.95))',
+        duration: 0.08 })
+      .to(el, { x: 18, rotation: -1, duration: 0.1 })
+      .to(el, { x: 0, rotation: 0, filter: '', duration: 0.4, clearProps: 'filter' });
+  } else if (kind === 'guard') {
+    gsap.timeline({ onComplete: idle })
+      .to(el, { scale: 1.03, filter: 'brightness(1.25) drop-shadow(0 0 36px rgba(167,224,138,.9))', duration: 0.25 })
+      .to(el, { scale: 1, filter: '', duration: 0.6, clearProps: 'filter' });
+  } else if (kind === 'curse') {
+    gsap.timeline({ onComplete: idle })
+      .to(el, { y: -22, scale: 1.05, filter: 'brightness(1.3) drop-shadow(0 0 40px rgba(180,138,224,.95))', duration: 0.35 })
+      .to(el, { y: 0, scale: 1, filter: '', duration: 0.6, clearProps: 'filter' });
+  } else if (kind === 'fall') {
+    gsap.timeline()
+      .to(el, { x: 46, rotation: 5, filter: 'brightness(2) grayscale(.6)', duration: 0.22 })
+      .to(el, { y: 54, rotation: 9, opacity: 0, filter: 'grayscale(1) brightness(.6)',
+        duration: 0.95, ease: 'power2.in' });
+  }
+}
+/* global-centre projectile: a stream in the move's own shape arcs
+   between the Warden and the arena centre where skills release;
+   the protagonist portrait slot is never the target */
+function fxProjectile(color, fromPlayer, shape) {
+  if (!window.gsap || REDUCED_MOTION) return;
+  const layer = fxLayer(); if (!layer) return;
+  const from = fxAnchor(fromPlayer ? 'center' : 'warden');
+  const to = fxAnchor(fromPlayer ? 'warden' : 'center');
+  const n = 18;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'fx-p fx-' + (shape || 'ember');
+    if (shape === 'bubble' || shape === 'ember' || !shape) {
+      const sz = 8 + Math.random() * 10;
+      el.style.width = sz + 'px'; el.style.height = sz + 'px';
+    }
+    if (shape === 'ring') { el.style.width = '30px'; el.style.height = '30px';
+      el.style.borderColor = color; el.style.boxShadow = '0 0 18px ' + color; }
+    el.style.left = from.x + 'px'; el.style.top = from.y + 'px';
+    el.style.filter = 'drop-shadow(0 0 10px ' + color + ')';
+    layer.appendChild(el);
+    const jx = (Math.random() - 0.5) * 46, jy = (Math.random() - 0.5) * 46;
+    const arc = -60 - Math.random() * 50;
+    gsap.timeline({ delay: i * 0.02, onComplete: () => el.remove() })
+      .fromTo(el, { x: 0, y: 0, scale: 0.5, opacity: 1, rotation: Math.random() * 60 - 30 },
+        { x: (to.x - from.x) * 0.55 + jx, y: (to.y - from.y) * 0.55 + arc,
+          scale: 1.15, duration: 0.24, ease: 'power1.out' })
+      .to(el, { x: to.x - from.x + jx, y: to.y - from.y + jy,
+        scale: 1.5, opacity: 0.15,
+        rotation: '+=120', duration: 0.22, ease: 'power2.in' });
+  }
+}
+/* The Ninth Toll, layered cut: charge (slow-mo letterbox, Warden
+   rises glowing), then slam — flash, triple shockwave, particle
+   storm, banner, bell. Logic timing is untouched; pure theatre. */
+function ultimateFx() {
+  const { w, h } = arenaSize();
+  if (!window.gsap || REDUCED_MOTION) return;
+  const el = $('layer-warden');
+  if (wardenIdle) { wardenIdle.kill(); wardenIdle = null; }
+  if (el) { gsap.killTweensOf(el); gsap.set(el, { xPercent: -50 }); }
+  const bars = document.querySelectorAll('#fx-bars i');
+  const tl = gsap.timeline();
+  tl.to(bars, { height: 34, duration: 0.28, ease: 'power2.out' }, 0);
+  if (LAYERED && el) tl.to(el, { y: -34, scale: 1.09,
+    filter: 'brightness(1.45) drop-shadow(0 0 54px rgba(255,217,122,1))',
+    duration: 0.62, ease: 'sine.inOut' }, 0);
+  tl.add(() => { /* release */
+    fxBanner('The Ninth Toll', 'the bell tolls for the house', '#ffd97a');
+    screenFlash(0.95);
+    /* shockwave rings are born at the Boss and expand across the
+       arena, the toll bursting at centre in a global release */
+    const bAt = fxAnchor('warden'), pAt = fxAnchor('center');
+    spawnFx('ring', '#ffd97a', 4, { x: bAt.x, y: bAt.y, spread: 8 });
+    setTimeout(() => spawnFx('ring', '#fff3d6', 4, { x: bAt.x, y: bAt.y, spread: 8 }), 160);
+    setTimeout(() => spawnFx('ring', '#e8c268', 4, { x: bAt.x, y: bAt.y, spread: 8 }), 330);
+    fxProjectile('#ffd97a', false, 'ring');
+    fxProjectile('#ffd97a', false, 'shard');
+    setTimeout(() => {
+      impactForm('toll', '#ffd97a', pAt, true);
+      fxSlash('#ffd97a', true, pAt);
+      sceneShake(16);
+      burst(pAt.x, pAt.y, '#ffd97a');
+    }, REDUCED_MOTION ? 0 : 470);
+    if (bgm.on && AC && !muted) { bgmBell(98.00, 1.6, 1.9); bgmBell(196.00, 1.2, 1.5); bgmBell(49.00, 1.9, 2.2); }
+    tone(98, 1.5, 'sine', 0.17);
+    setTimeout(() => tone(49, 1.8, 'sine', 0.13), 90);
+  }, 0.66);
+  if (LAYERED && el) tl.to(el, { x: -72, y: 6, scale: 1.13, rotation: -2,
+      duration: 0.18, ease: 'power4.in' }, 0.66)
+    .to(el, { x: 0, y: 0, scale: 1, rotation: 0, filter: '',
+      duration: 0.8, ease: 'power2.out', clearProps: 'filter',
+      onComplete: () => wardenLayerFx('idle') }, 0.9);
+  tl.to(bars, { height: 0, duration: 0.4, ease: 'power2.inOut' }, 1.25);
 }
 
 /* ================= battle flow ================= */
@@ -858,7 +1506,9 @@ function startDuel() {
     schoolCount: {}, chainLevel: 1, over: false, marked: -1,
   };
   show('battle');
-  setBgmScene(S.round >= 6 ? 'boss' : 'battle'); // final wardens: denser score
+  setBgmScene(S.round >= 6 ? 'boss' : 'battle');
+  playerFx('idle'); // final wardens: denser score
+  wardenLayerFx('idle');
   logLine('— Duel ' + (S.round + 1) + ': ' + w.name + ' —', true);
   logLine('House rule: ' + rule().name, true);
   startTurn();
@@ -901,13 +1551,15 @@ function startTurn() {
     logLine('MARK: ' + B.warden.name + ' marks ' + cardById(B.hand[B.marked]).name + ' — play it or it shatters');
   render();
 }
-function damageWarden(amount, source) {
+function damageWarden(amount, source, school) {
   if (amount <= 0 || B.over) return;
   const total = amount + B.vuln;
   B.whp -= total; S.stats.dmg += total;
-  floatNum('-' + total, '#ffb59d', 300 + Math.random() * 120, 130);
+  const _wAt = fxAnchor('warden'); floatNum('-' + total, '#ffb59d', _wAt.headX - 20 + Math.random() * 40, Math.max(8, _wAt.top - 6));
   sfx.hit();
-  if (window.gsap) gsap.fromTo('#warden-face', { x: -7 }, { x: 0, duration: 0.35, ease: 'elastic.out(1,0.35)' });
+  if (school) schoolHitFx(school, total);
+  else sceneHitFlash('#ffb59d');
+  if (total >= 16) sceneShake(Math.min(9, 3 + total / 4));
   logLine(source + ' hits for ' + total);
   if (B.whp <= 0) duelWon();
 }
@@ -939,15 +1591,17 @@ function playCard(index) {
     B.marked = -1; S.stats.saved++;
     addScore(20, card.name + ' saved from the mark');
     floatNum('Saved! +20', '#ffd97a', 300, 330);
+    playerFx('save'); window.__savedFx = true;
     burst(640, 560, '#ffd97a');
   } else if (index < B.marked) B.marked--;
   S.played[id] = (S.played[id] || 0) + 1;
   const r = rule(), f = card.fx;
   sfx.play();
+  if (!window.__savedFx) playerFx('cast'); window.__savedFx = false;
   if (r.playSelf) { S.hp -= r.playSelf; logLine('Borrowed Bells tolls 1 ♥', true); }
   if (f.dmg) {
     let dmg = f.dmg + (r.dmg ? r.dmg(card) : 0) + (card.school === 'ember' ? S.emberPlus : 0);
-    damageWarden(Math.max(0, dmg), card.name);
+    damageWarden(Math.max(0, dmg), card.name, card.school);
   }
   if (f.block) gainBlock(f.block);
   if (f.heal) heal(f.heal);
@@ -974,7 +1628,7 @@ function triggerChain(school) {
   logLine('CHAIN: ' + SCHOOLS[school].combo + ' (chain ×' + B.chainLevel + ')');
   burst(640, 300, SCHOOLS[school].color);
   addScore(15 * B.chainLevel, 'chain ×' + B.chainLevel);
-  if (school === 'ember') damageWarden(4, 'Ember chain');
+  if (school === 'ember') damageWarden(4, 'Ember chain', 'ember');
   if (school === 'tide') drawCards(1);
   if (school === 'thorn') gainBlock(3);
   if (school === 'gilt') { addScore(40, 'Gilt chain'); gainBlock(4); }
@@ -993,8 +1647,10 @@ function endTurn() {
     logLine('SHATTER: ' + lost.name + ' breaks under the mark (−30 score, shards cut 3 ♥, gone this duel)');
     floatNum('Shattered!', '#ff8a7a', 280, 330);
     burst(640, 600, '#ff3b30');
+    spawnFx('shard', '#ff3b30', 18, { y: arenaSize().h * 0.72, spread: 200 });
+    sceneShake(6);
+    playerFx('hurt');
     tone(110, 0.35, 'sawtooth', 0.09);
-    if (window.gsap) gsap.fromTo('#warden-face', { scale: 1.18 }, { scale: 1, duration: 0.4 });
   }
   B.marked = -1;
   if (S.hp <= 0) return duelLost();
@@ -1002,17 +1658,24 @@ function endTurn() {
   if (B.poison > 0) {
     const ticks = rule().poisonTwice ? 2 : 1;
     for (let i = 0; i < ticks && !B.over; i++)
-      damageWarden(B.poison + S.poisonPlus, 'Poison');
+      damageWarden(B.poison + S.poisonPlus, 'Poison', 'thorn');
     if (!rule().poisonTwice) B.poison = Math.max(0, B.poison - 1);
     if (B.over) return;
   }
   const it = intent();
+  wardenMoveFx(it); /* signature move animation for every intent kind */
   if (it.kind === 'attack') {
     const through = Math.max(0, it.dmg - B.block);
     B.block = Math.max(0, B.block - it.dmg);
     S.hp -= through; S.stats.taken += through;
     logLine(B.warden.name + ' strikes for ' + it.dmg + (through ? ' — ' + through + ' through!' : ' — fully blocked'));
-    floatNum(through ? '-' + through + ' ♥' : 'Blocked!', through ? '#ff8a7a' : '#9fd8ff', 170, 240);
+    /* the number pops over the Bell-Ringer's head as the move lands */
+    setTimeout(() => {
+      const pAt = fxAnchor('player');
+      floatNum(through ? '-' + through + ' ♥' : 'Blocked!',
+        through ? '#ff8a7a' : '#9fd8ff', pAt.headX - 24, Math.max(8, pAt.top - 10));
+      if (through) playerFx('hurt');
+    }, REDUCED_MOTION ? 0 : 470);
     sfx.hit();
   } else if (it.kind === 'guard') {
     B.whp = Math.min(B.wmax, B.whp + 4);
@@ -1028,17 +1691,24 @@ function endTurn() {
 }
 function duelWon() {
   B.over = true;
+  wardenLayerFx('fall');
+  playerFx('victory');
   const bonus = 120 + S.round * 40 + Math.max(0, S.hp);
   addScore(bonus, B.warden.name + ' defeated');
   sfx.win();
   logLine(B.warden.name + ' falls!');
   burst(640, 240, '#e8c268');
+  spawnFx('ring', '#ffd97a', 4, { y: arenaSize().h * 0.36 });
+  spawnFx(WARDEN_FX[S.round].shape, WARDEN_FX[S.round].color, 24,
+    { y: arenaSize().h * 0.38, spread: 380 });
+  screenFlash(0.4);
   if (S.afterHeal) heal(S.afterHeal);
   render();
   setTimeout(() => { S.round >= 7 ? settle(true) : draft(); }, 1100);
 }
 function duelLost() {
   B.over = true; sfx.lose();
+  playerFx('defeat');
   render();
   setTimeout(() => settle(false), 900);
 }
@@ -1056,8 +1726,24 @@ function render() {
   $('rule-text').textContent = r.text;
   $('relic-strip').innerHTML = S.relics.length
     ? S.relics.map(id => icon(RELICS.find(x => x.id === id).art)).join(' ') : '— none yet —';
-  $('portrait').innerHTML = '<img src="art/warden-' + (S.round + 1) + '.jpg" alt="' + w.name +
-    '" onerror="this.outerHTML=wardenPortrait(' + S.round + ')">';
+  /* full character-in-scene painting for this Warden */
+  const sceneEl = $('scene');
+  /* layered mode: this round's pure-scene backdrop (painted character
+     removed, so the Warden layer never doubles against it), kept crisp and
+     darkened one step by CSS, is the backdrop; the Warden character
+     layer stands in front of it, so each duel keeps its place */
+  const sceneUrl = (LAYERED ? 'art/backdrop-' : 'art/scene-') + (S.round + 1) + '.jpg';
+  if (sceneEl.dataset.src !== sceneUrl) {
+    sceneEl.dataset.src = sceneUrl;
+    sceneEl.style.backgroundImage = 'url("' + sceneUrl + '")';
+    sceneEl.setAttribute('aria-label', w.name + ' in the bell tower');
+    if (window.__fx3d) window.__fx3d.setBoss(S.round);
+  }
+  if (LAYERED) {
+    const img = $('layer-warden-img');
+    const src = 'art/layer-warden-' + (S.round + 1) + '.webp';
+    if (img && img.dataset.src !== src) { img.dataset.src = src; img.src = src; }
+  }
   $('warden-name').textContent = w.name;
   $('warden-title').textContent = w.title + ' · turn ' + B.turn +
     (B.poison ? ' · poison ' + B.poison : '') + (B.vuln ? ' · +' + B.vuln + '/hit' : '') +
@@ -1065,7 +1751,12 @@ function render() {
   $('warden-fill').style.width = Math.max(0, B.whp / B.wmax * 100) + '%';
   $('warden-hp').textContent = Math.max(0, B.whp) + ' / ' + B.wmax + ' ♥';
   const markedCard = B.marked >= 0 && B.hand[B.marked] ? cardById(B.hand[B.marked]) : null;
-  $('intent').innerHTML = 'Intent: ' + intent().label +
+  const ult = isUltimate(intent());
+  $('intent').className = ult ? 'telegraph' : '';
+  $('intent').innerHTML = 'Intent: ' + (ult
+    ? icon('bell-ring') + ' <b>THE NINTH TOLL</b> — ultimate strikes for <b>' +
+      intent().dmg + '</b>'
+    : intent().label) +
     (markedCard ? ' · ' + icon('crosshair') + ' marks <b>' + markedCard.name + '</b>' : '');
   /* the Warden's hand: face-down cards, the glowing one is next to play */
   $('opp-hand').innerHTML = [0, 1, 2, 3, 4].map(i =>
@@ -1075,7 +1766,10 @@ function render() {
   const markForecast = markedCard
     ? ' · ' + icon('crosshair') + ' <b>' + markedCard.name + '</b> shatters (−30, shards −3 ♥) unless played'
     : '';
-  $('forecast').innerHTML = (it.kind === 'attack'
+  $('forecast').innerHTML = (isUltimate(it)
+    ? icon('triangle-alert') + ' <b>Ultimate telegraphed:</b> the Ninth Toll lands for <b>' +
+      Math.max(0, it.dmg - B.block) + '</b> through your block — stack block or end it now'
+    : it.kind === 'attack'
     ? 'Forecast if you end turn now: take <b>' + Math.max(0, it.dmg - B.block) +
       '</b> damage (block ' + B.block + ' absorbs ' + Math.min(B.block, it.dmg) + ')' +
       (B.poison ? ' · poison deals <b>' + (B.poison + S.poisonPlus) + '</b> first' : '')
@@ -1200,8 +1894,9 @@ function settle(won) {
   const codexBonus = S.seen.size * 5, relicBonus = S.relics.length * 75;
   const finalScore = S.score + codexBonus + relicBonus + (won ? 500 : 0);
   $('settle-banner').textContent = '432 Cards · 48 Bases × 9 Forms · 6 Schools · 12 Relics · 9 House Rules · 8 Wardens';
-  $('settle-face').innerHTML = won ? icon('bell-ring')
-    : '<img src="art/warden-' + (S.round + 1) + '.jpg" alt="' + WARDENS[S.round].name + '">';
+  $('settle-face').innerHTML =
+    '<img src="art/scene-' + (won ? 8 : S.round + 1) + '.jpg" alt="' +
+    (won ? 'The Ninth Warden' : WARDENS[S.round].name) + ' in the bell tower">';
   $('settle-title').innerHTML = won
     ? 'The Ninth Bell <span class="gold">rings for you</span>'
     : 'Silenced by ' + WARDENS[S.round].name;
@@ -1232,6 +1927,23 @@ function settle(won) {
 
 /* ================= input & init ================= */
 function startRun() { newRun(); S.log = []; startDuel(); startBgm(); sfx.bell(); }
+/* protagonist: male / female Bell-Ringer, remembered across runs */
+let ringer = 'male';
+try { ringer = localStorage.getItem('ninth-bell-ringer') === 'female' ? 'female' : 'male'; } catch (e) {}
+function applyRinger(save) {
+  const img = $('player-img'); if (img) img.src = ringer === 'female' ? 'art/player-female.png' : 'art/player.png';
+  document.querySelectorAll('.ringer-card').forEach(c => {
+    const on = c.dataset.ringer === ringer;
+    c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  if (save) { try { localStorage.setItem('ninth-bell-ringer', ringer); } catch (e) {} }
+}
+document.querySelectorAll('.ringer-card').forEach(c =>
+  c.addEventListener('click', () => { ringer = c.dataset.ringer; applyRinger(true); tone(660, .18, 'sine', .06); }));
+$('player').addEventListener('click', () => {
+  ringer = ringer === 'female' ? 'male' : 'female'; applyRinger(true); playerFx('save');
+});
+applyRinger(false);
 $('start-btn').addEventListener('click', startRun);
 $('again-btn').addEventListener('click', () => { show('title'); setBgmScene('title'); });
 $('end-btn').addEventListener('click', endTurn);
@@ -1267,6 +1979,9 @@ $('title-schools').innerHTML = Object.values(SCHOOLS).map(sc =>
   '<span class="school-chip" style="border-color:' + sc.color + ';color:' + sc.color + '">' +
   icon(sc.icon) + ' ' + sc.name + ' ×72 forms</span>').join('');
 refreshIcons();
+/* preload the eight Warden scenes so duel transitions never flash */
+for (let i = 1; i <= 8; i++) { const im = new Image(); im.src = 'art/scene-' + i + '.jpg'; }
+if (LAYERED) for (let i = 1; i <= 8; i++) { const im = new Image(); im.src = 'art/layer-warden-' + i + '.webp'; const bd = new Image(); bd.src = 'art/backdrop-' + i + '.jpg'; }
 
 /* ================= PixiJS atmosphere over the AI backdrop =================
    The painted bell-tower night (art/bg.jpg, CSS layer) is the scene.
@@ -1442,6 +2157,13 @@ function burst(x, y, color) {
     settle(shot === 'win');
   }
 })();
+</script>
+<script>
+if (new URLSearchParams(location.search).has('3d')) {
+  const sc = document.createElement('script');
+  sc.type = 'module'; sc.src = 'scene3d.js';
+  document.body.appendChild(sc);
+}
 </script>
 </body>
 </html>

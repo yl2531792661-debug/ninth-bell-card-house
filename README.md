@@ -82,13 +82,27 @@ Creative Commons: By Attribution 4.0 License
 92-second seamless loops, loudness-matched and compressed for the web;
 victory and defeat reuse the title and battle themes with brighter /
 sunk treatments. A sparse synth bell tolls over the music as ambience.
-Art pass: 15 original AI-painted illustrations in one deep-indigo-and-
-gold palette — eight Warden bust portraits in gilded arches, six school
+Art pass: 23 original AI-painted illustrations in one deep-indigo-and-
+gold palette — eight full character-in-scene Warden paintings (each
+Warden standing inside their own bell-tower chamber: foreground props,
+midground figure, background architecture, moonlight and candle-glow
+interacting on the character), eight Warden portraits, six school
 card illustrations, and a bell-tower night backdrop — composited with
-Rough.js hand-inked arena framing, Two.js halo rings, tsParticles
-bursts and a PixiJS layer of fog, embers and vignette for depth.
-Subject lit a step brighter than the background; one palette across
-HUD, cards and portraits. No third-party art assets are used.
+Rough.js hand-inked arena framing, tsParticles bursts and a PixiJS
+layer of fog, embers and vignette for depth. The battle arena is the
+painting itself, with intent, forecast and the marked-card warning
+overlaid on its calmer lower edge. Combat is animated in code: every
+Warden attacks with a signature move (Vesper's feathers, the Gilt
+Fox's coin audit, Mother Undertow's bubbles, the Thorn Hart's briars,
+Canon Echo's moonlit claw slashes, the Ember Wolf's pyre, the Void
+Confessor's eclipse shards) with scene shake, slash streaks and a
+matching synth voice; each school hits in its own element. The final
+Warden's heaviest strike, The Ninth Toll, is a two-beat ultimate —
+telegraphed in red on the intent and forecast strips during your
+turn, then released with a full-screen bell toll, flash and
+shockwave rings. Subject lit a step brighter than
+the background; one palette across HUD, cards and scenes. No
+third-party art assets are used.
 
 ## Hand-in
 
