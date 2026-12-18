@@ -1,13 +1,18 @@
-# House of the Ninth Bell — 48 Cards · 6 Schools · 12 Relics · 9 House Rules · 8 Wardens
+# House of the Ninth Bell — 432 Cards · 6 Schools · 12 Relics · 9 House Rules · 8 Wardens
 
 [![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/yl2531792661-debug/ninth-bell-card-house/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![reward](https://make.fun/badge/best-card-game-20261218-0000/yl2531792661-debug/ninth-bell-card-house/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
 A complete, original deck-building card game. You climb a bell tower against
-**8 Wardens**, drafting from **48 cards in 6 schools** (Ember, Tide, Thorn,
-Gilt, Echo, Void — eight cards each), claiming **12 rule-bending relics**, and
-reading each round's **house rule** before you commit a single card.
+**8 Wardens**, drafting from **432 cards** — 48 bases in **6 schools** (Ember,
+Tide, Thorn, Gilt, Echo, Void), each in nine affixed forms (Keen, Sturdy,
+Venomous, Gilded, Mending, Resonant, Heavy, Light, and plain) — claiming
+**12 rule-bending relics**, and reading each round's **house rule** before you
+commit a single card. Every turn the Warden **marks the priciest card in your
+hand**: play it to save it (+20), or end the turn holding it and it shatters
+(−30, shards cut 3 ♥, gone for the duel). The intent is a rescue decision,
+not just information.
 
 ## The house rule layer
 
@@ -27,26 +32,63 @@ and sequencing decisions genuinely change round to round.
 - **Same-school chains** — the second Ember card in a turn deals bonus damage,
   Tide draws, Thorn blocks, Gilt scores, Echo refunds energy, Void weakens.
   Chain level multiplies score, so sequencing is a real decision.
+- **The mark** — each turn the Warden hunts one card in your hand (red frame,
+  MARKED badge). Playing it saves it for +20; ending the turn holding it
+  shatters it for −30 and removes it for the rest of the duel, with a particle
+  burst. Every hand asks: spend energy on the rescue, or take the loss?
+- **Affixed forms** — drafts offer real forms of the 48 bases, so a Keen or
+  Light variant changes cost and effects; the codex counts bases and forms
+  separately (48 bases, 432 forms, 72 per school).
 - **Enemy intent + forecast** — the Warden's next move is telegraphed, and a
   forecast strip prices ending your turn right now: damage through your block,
-  poison ticks first. No hidden arithmetic.
+  poison ticks first, and the marked card's shatter. No hidden arithmetic.
 - **Dense HUD** — life, block, energy, chain, score, relics, the house rule,
   draw/discard piles, per-school deck counts and codex completion, plus a live
   table ledger of everything that just happened.
-- **School Codex (C)** — all 48 cards classified by school, seen vs
-  undiscovered, with per-card play counts and two completion layers
-  (schools filled, total seen).
+- **School Codex (C)** — all 48 bases classified by school with per-base form
+  counts (x/9) and play counts; completion tracked at base and form level.
 - **Settlement ledger** — win or lose, the house itemises damage, block,
   chains, codex and relic bonuses into a final score. Both endings have their
   own screen.
 - **Easter egg** — ring the title bell nine times. The house notices.
 
+## Balance simulation
+
+A bot player (save the marked card first, then best value; draft by value +
+school synergy) played the real game logic headlessly. First 1,000 runs:
+51.4% clears, Thorn-dominant decks at 71.5% vs Ember/Gilt near 39%, and the
+mark almost never shattered. After tuning (late Wardens strengthened, Thorn
+chain 5→3 block, Ember chain 3→4 damage, Gilt chain also blocks, weak cards
+buffed, the mark now hunts the priciest card and shards cut 3 ♥, and a
+12-cards-per-turn cap closes draw/energy loops the simulation found), the
+final 2,000 runs: **49.8% clears**, dominant-school win rates 37.0% (Ember)
+to 70.0% (Thorn, small sample), deaths concentrated at the final Warden
+(42.3% of runs), marked cards saved 25.6 vs shattered 0.15 per run, no
+one-turn boss kills, max single-card damage 47.
+
 ## Controls
 
 Mouse, or keys **1–7** to play cards, **E** to end turn, **C** for the codex,
 **M** to mute. Static files, no network: open `game/index.html` in desktop
-Chrome. Card-flip animation is GSAP (vendored, MIT); all art is emoji and CSS,
-all sound is an original WebAudio synth.
+Chrome. Presentation is vendored and offline: PixiJS paints the bell-tower
+night scene in code, tsParticles runs ambient dust and shatter bursts, Lucide
+provides the professional line icons (schools told apart by colour and icon),
+GSAP animates the cards. Sound effects are an original WebAudio synth.
+Background music is real recorded music, scene-scored (title / battle /
+boss / victory / defeat crossfades): "Mystic Force", "Mystery Bazaar"
+and "Black Vortex" by Kevin MacLeod (incompetech.com), licensed under
+Creative Commons: By Attribution 4.0 License
+(http://creativecommons.org/licenses/by/4.0/). Tracks are excerpted to
+92-second seamless loops, loudness-matched and compressed for the web;
+victory and defeat reuse the title and battle themes with brighter /
+sunk treatments. A sparse synth bell tolls over the music as ambience.
+Art pass: 15 original AI-painted illustrations in one deep-indigo-and-
+gold palette — eight Warden bust portraits in gilded arches, six school
+card illustrations, and a bell-tower night backdrop — composited with
+Rough.js hand-inked arena framing, Two.js halo rings, tsParticles
+bursts and a PixiJS layer of fog, embers and vignette for depth.
+Subject lit a step brighter than the background; one palette across
+HUD, cards and portraits. No third-party art assets are used.
 
 ## Hand-in
 

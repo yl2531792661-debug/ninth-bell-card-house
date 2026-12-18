@@ -1,4 +1,5 @@
-// House of the Ninth Bell — hand-in program.
+// House of the Ninth Bell — 432 cards, the mark, nine house rules.
+// Hand-in program.
 //
 // Copies the static game and its screenshots into the output directory and
 // writes dossier.json with the kit's buildDossier, so the grader sees exactly
@@ -35,4 +36,4 @@ const dossier = buildDossier(outputDir, CAPS);
 writeFileSync(join(outputDir, 'dossier.json'), dossier);
 console.log('House of the Ninth Bell handed in to ' + outputDir +
   ' (dossier.json ' + dossier.length + ' bytes)');
-console.log('48 cards, 6 schools, 12 relics, 9 house rules, 8 wardens — the house is open.');
+console.log('432 cards (48 bases x 9 forms), 6 schools, 12 relics, 9 house rules, 8 wardens — the house is open.');
