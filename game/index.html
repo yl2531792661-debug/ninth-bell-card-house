@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House of the Ninth Bell — 48 Cards · 6 Schools · 12 Relics · 9 House Rules · 8 Wardens</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #2b2140 0%, #171126 55%, #0d0a18 100%);
+    color: #f2e7cf; overflow: hidden; user-select: none;
+  }
+  #app { width: 1280px; height: 800px; margin: 0 auto; position: relative; }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
+  .screen.on { display: flex; }
+  .gold { color: #e8c268; }
+  .banner {
+    text-align: center; letter-spacing: .35em; font-size: 13px; color: #cbb37a;
+    text-transform: uppercase; padding: 10px 0 2px;
+  }
+  button {
+    font-family: inherit; cursor: pointer; background: linear-gradient(#4a3566, #33224d);
+    color: #f2e7cf; border: 1px solid #a8874f; border-radius: 8px;
+    padding: 10px 22px; font-size: 16px; letter-spacing: .06em;
+  }
+  button:hover { background: linear-gradient(#5b4280, #3e2a5e); }
+  button:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- title ---------- */
+  #title { align-items: center; justify-content: center; gap: 14px; text-align: center; }
+  #bell { font-size: 92px; line-height: 1; cursor: pointer; filter: drop-shadow(0 6px 18px rgba(232,194,104,.45)); }
+  #title h1 { font-size: 58px; font-weight: normal; letter-spacing: .04em; }
+  #title h1 .gold { font-style: italic; }
+  #title .sub { font-size: 17px; color: #d8c9a3; max-width: 760px; line-height: 1.55; }
+  .schools-row { display: flex; gap: 10px; margin: 6px 0; }
+  .school-chip {
+    border: 1px solid; border-radius: 999px; padding: 5px 14px; font-size: 14px;
+    background: rgba(0,0,0,.35);
+  }
+  #title .keys { font-size: 13px; color: #9d8f6d; letter-spacing: .08em; }
+
+  /* ---------- battle ---------- */
+  #hud {
+    display: flex; gap: 8px; align-items: stretch; padding: 10px 14px 4px;
+  }
+  .hud-box {
+    background: rgba(20,14,36,.78); border: 1px solid #6d5836; border-radius: 10px;
+    padding: 7px 12px; font-size: 14px; line-height: 1.35; min-width: 118px;
+  }
+  .hud-box b { font-size: 19px; color: #fff3d6; }
+  .hud-box .lab { font-size: 10px; letter-spacing: .22em; color: #b39b63; text-transform: uppercase; }
+  #hud .grow { flex: 1; }
+  #rule-box { border-color: #b98a3e; background: linear-gradient(rgba(74,53,20,.55), rgba(20,14,36,.85)); }
+  #rule-name { color: #ffd97a; font-size: 16px; }
+  #relic-strip { font-size: 15px; letter-spacing: 2px; }
+  #table { flex: 1; display: flex; padding: 6px 14px; gap: 14px; min-height: 0; }
+  #arena { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; }
+  #warden { text-align: center; margin-top: 2px; }
+  #warden .face { font-size: 86px; line-height: 1.05; filter: drop-shadow(0 8px 16px rgba(0,0,0,.6)); }
+  #warden .name { font-size: 24px; letter-spacing: .05em; }
+  #warden .title-line { font-size: 13px; color: #b39b63; font-style: italic; }
+  .hpbar { width: 340px; height: 16px; border: 1px solid #a8874f; border-radius: 8px;
+    background: #241a38; margin: 6px auto 2px; overflow: hidden; position: relative; }
+  .hpbar .fill { height: 100%; background: linear-gradient(90deg, #b03a3a, #e0654f); transition: width .45s; }
+  .hpbar .num { position: absolute; inset: 0; font-size: 12px; line-height: 16px; text-align: center; color: #fff; text-shadow: 0 1px 2px #000; }
+  #opp-hand { margin-top: 8px; display: flex; gap: 5px; justify-content: center; }
+  #opp-hand .back {
+    width: 34px; height: 48px; border-radius: 5px; border: 1px solid #a8874f;
+    background: repeating-linear-gradient(45deg, #3e2a5e 0 6px, #2c1e47 6px 12px);
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  #opp-hand .back.next { border-color: #ffd97a; box-shadow: 0 0 10px rgba(255,217,122,.55); transform: translateY(-5px); }
+  #intent {
+    margin-top: 7px; display: inline-block; background: rgba(90,26,26,.55);
+    border: 1px solid #c05a4a; border-radius: 999px; padding: 4px 16px; font-size: 15px;
+  }
+  #intent b { color: #ffb59d; }
+  #forecast {
+    margin-top: 8px; font-size: 14px; color: #d8c9a3; background: rgba(0,0,0,.35);
+    border: 1px dashed #6d5836; border-radius: 8px; padding: 5px 14px;
+  }
+  #forecast b { color: #ffd97a; }
+  #side { width: 252px; display: flex; flex-direction: column; gap: 8px; }
+  .panel {
+    background: rgba(20,14,36,.78); border: 1px solid #6d5836; border-radius: 10px;
+    padding: 9px 12px; font-size: 13px; line-height: 1.5;
+  }
+  .panel h3 { font-size: 11px; letter-spacing: .24em; color: #b39b63; text-transform: uppercase; margin-bottom: 5px; }
+  #ledger { flex: 1; overflow: hidden; }
+  #ledger div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e6d9b8; }
+  #ledger div.dim { color: #8f8062; }
+  .school-line { display: flex; justify-content: space-between; }
+  .pips { letter-spacing: 2px; }
+
+  /* ---------- hand ---------- */
+  #hand-row { display: flex; align-items: flex-end; padding: 0 14px 12px; gap: 12px; }
+  #piles { width: 118px; text-align: center; font-size: 13px; color: #cbb37a; line-height: 1.5; }
+  #piles .pile { font-size: 30px; }
+  #hand { flex: 1; display: flex; justify-content: center; gap: 10px; min-height: 196px; }
+  .card {
+    width: 138px; height: 196px; border-radius: 12px; padding: 9px 10px;
+    border: 2px solid; position: relative; cursor: pointer; flex: none;
+    background: linear-gradient(165deg, #fdf6e0, #e9d9ae);
+    color: #2c2110; box-shadow: 0 8px 18px rgba(0,0,0,.55);
+    transition: transform .16s, box-shadow .16s;
+  }
+  .card:hover { transform: translateY(-16px) rotate(-1deg); box-shadow: 0 18px 28px rgba(0,0,0,.6); }
+  .card.unplayable { filter: grayscale(.55) brightness(.82); }
+  .card .cost {
+    position: absolute; top: -10px; left: -10px; width: 34px; height: 34px;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7ec8e3, #2563eb);
+    color: #fff; font-size: 18px; font-weight: bold; text-align: center; line-height: 34px;
+    border: 2px solid #f2e7cf; z-index: 2;
+  }
+  .card .cost.free { background: radial-gradient(circle at 35% 30%, #a7e08a, #3f8f2f); }
+  .card .school { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+  .card .cname { font-size: 16px; text-align: center; line-height: 1.15; min-height: 38px; margin-top: 2px; }
+  .card .art { font-size: 44px; text-align: center; line-height: 1.15; }
+  .card .text { font-size: 12.5px; text-align: center; line-height: 1.35; }
+  .card .text b { color: #8a2f1d; }
+  .card .combo { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center;
+    font-size: 10.5px; color: #6d5836; font-style: italic; }
+  #endturn { width: 118px; text-align: center; }
+  #endturn button { width: 100%; padding: 16px 4px; font-size: 17px; }
+  #energy { font-size: 22px; margin-bottom: 8px; letter-spacing: 3px; }
+
+  /* ---------- draft / codex / settlement ---------- */
+  .overlay { align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 30px; }
+  .overlay h2 { font-size: 40px; font-weight: normal; }
+  .overlay .sub { color: #d8c9a3; font-size: 16px; max-width: 820px; line-height: 1.55; }
+  .choices { display: flex; gap: 18px; justify-content: center; }
+  .choice {
+    width: 240px; border: 2px solid #a8874f; border-radius: 14px; padding: 18px 16px;
+    background: linear-gradient(170deg, rgba(58,42,88,.95), rgba(24,17,42,.95));
+    cursor: pointer; transition: transform .15s;
+  }
+  .choice:hover { transform: translateY(-8px); border-color: #ffd97a; }
+  .choice .art { font-size: 54px; }
+  .choice .cname { font-size: 21px; margin: 6px 0; }
+  .choice .text { font-size: 14.5px; color: #e6d9b8; line-height: 1.5; }
+  .choice .tag { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #b39b63; }
+  #codex-grid { display: grid; grid-template-columns: repeat(3, 380px); gap: 14px; }
+  .codex-school { text-align: left; background: rgba(20,14,36,.85); border: 1px solid; border-radius: 12px; padding: 12px 16px; }
+  .codex-school h3 { font-size: 19px; margin-bottom: 6px; }
+  .codex-school .row { display: flex; justify-content: space-between; font-size: 13.5px; color: #e6d9b8; line-height: 1.55; }
+  .codex-school .row .unseen { color: #77694c; }
+  .ledger-table { width: 620px; font-size: 17px; line-height: 1.9; text-align: left; }
+  .ledger-table .row { display: flex; justify-content: space-between; border-bottom: 1px dotted #6d5836; }
+  .ledger-table .total { font-size: 23px; color: #ffd97a; border-bottom: none; margin-top: 6px; }
+  .float-num {
+    position: absolute; font-size: 30px; font-weight: bold; pointer-events: none;
+    text-shadow: 0 2px 6px #000; z-index: 5;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="title" class="screen on">
+    <div class="banner">48 Cards · 6 Schools · 12 Relics · 9 House Rules · 8 Wardens</div>
+    <div id="bell" title="The Ninth Bell">🔔</div>
+    <h1>House of the <span class="gold">Ninth Bell</span></h1>
+    <p class="sub">A deck-building duel against the eight Wardens of the bell tower.
+      Draft cards from six schools, chain same-school combos, claim relics that bend the
+      rules — and read each round's <b class="gold">house rule</b> before you play, because
+      the house changes what your cards are worth.</p>
+    <div class="schools-row" id="title-schools"></div>
+    <button id="start-btn">Ring the first bell — begin</button>
+    <div class="keys">Mouse or keys 1–7 play cards · E ends turn · C opens the codex · M mutes</div>
+  </section>
+
+  <section id="battle" class="screen">
+    <div id="hud">
+      <div class="hud-box"><div class="lab">You</div><b id="hud-hp">♥ 60</b> <span id="hud-block"></span></div>
+      <div class="hud-box"><div class="lab">Warden</div><b id="hud-round">1 / 8</b></div>
+      <div class="hud-box"><div class="lab">Score</div><b id="hud-score">0</b></div>
+      <div class="hud-box"><div class="lab">Chain</div><b id="hud-chain">×1</b></div>
+      <div class="hud-box grow" id="rule-box">
+        <div class="lab">House rule this round</div>
+        <span id="rule-name"></span> — <span id="rule-text"></span>
+      </div>
+      <div class="hud-box"><div class="lab">Relics</div><span id="relic-strip">—</span></div>
+    </div>
+    <div id="table">
+      <div id="arena">
+        <div id="warden">
+          <div class="face" id="warden-face">🦉</div>
+          <div class="name" id="warden-name"></div>
+          <div class="title-line" id="warden-title"></div>
+          <div class="hpbar"><div class="fill" id="warden-fill"></div><div class="num" id="warden-hp"></div></div>
+          <div id="opp-hand" title="The Warden's hand"></div>
+          <div><span id="intent"></span></div>
+          <div id="forecast"></div>
+        </div>
+      </div>
+      <div id="side">
+        <div class="panel" id="schools-panel"><h3>Schools in deck · codex (C)</h3><div id="school-lines"></div></div>
+        <div class="panel" id="ledger"><h3>Table ledger</h3><div id="ledger-lines"></div></div>
+      </div>
+    </div>
+    <div id="hand-row">
+      <div id="piles">
+        <div class="pile">🂠</div>Draw <b id="draw-n">0</b><br>
+        <div class="pile">🗑</div>Discard <b id="discard-n">0</b>
+      </div>
+      <div id="hand"></div>
+      <div id="endturn">
+        <div id="energy">⚡⚡⚡</div>
+        <button id="end-btn">End turn ⏎</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="draft" class="screen overlay">
+    <div class="banner" id="draft-banner"></div>
+    <h2 id="draft-title"></h2>
+    <p class="sub" id="draft-sub"></p>
+    <div class="choices" id="draft-choices"></div>
+    <button id="draft-skip">Take nothing — heal 6 ♥ instead</button>
+  </section>
+
+  <section id="codex" class="screen overlay">
+    <div class="banner" id="codex-banner"></div>
+    <h2>The School Codex</h2>
+    <div id="codex-grid"></div>
+    <button id="codex-close">Back to the table (C)</button>
+  </section>
+
+  <section id="settle" class="screen overlay">
+    <div class="banner" id="settle-banner"></div>
+    <div style="font-size:76px" id="settle-face">🔔</div>
+    <h2 id="settle-title"></h2>
+    <p class="sub" id="settle-sub"></p>
+    <div class="ledger-table" id="settle-ledger"></div>
+    <button id="again-btn">Ring again — new run</button>
+  </section>
+
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+'use strict';
+
+/* ================= data: 6 schools × 8 cards = 48 ================= */
+const SCHOOLS = {
+  ember: { name: 'Ember', color: '#e0654f', icon: '🔥', combo: 'Ember chain: +3 damage to the Warden' },
+  tide:  { name: 'Tide',  color: '#4fa8e0', icon: '🌊', combo: 'Tide chain: draw a card' },
+  thorn: { name: 'Thorn', color: '#7ec850', icon: '🌿', combo: 'Thorn chain: gain 5 block' },
+  gilt:  { name: 'Gilt',  color: '#e8c268', icon: '🪙', combo: 'Gilt chain: +40 score' },
+  echo:  { name: 'Echo',  color: '#b48ae0', icon: '🔔', combo: 'Echo chain: +1 energy' },
+  void:  { name: 'Void',  color: '#8a93b8', icon: '🌑', combo: 'Void chain: Warden is weakened' },
+};
+/* [name, cost, art, {dmg,block,draw,energy,heal,vuln,weak,poison}] */
+const CARD_DATA = {
+  ember: [
+    ['Spark Jab', 0, '✨', { dmg: 4 }], ['Cinder Arc', 1, '🔥', { dmg: 7 }],
+    ['Kiln Fist', 1, '🥊', { dmg: 6, vuln: 1 }], ['Ash Veil', 1, '🌫️', { block: 7, dmg: 2 }],
+    ['Pyre Waltz', 2, '💃', { dmg: 13 }], ['Magma Brand', 2, '♨️', { dmg: 9, poison: 3 }],
+    ['Second Sunrise', 2, '🌅', { dmg: 8, draw: 1 }], ['Heart of the Forge', 3, '❤️‍🔥', { dmg: 22 }],
+  ],
+  tide: [
+    ['Ripple', 0, '💧', { block: 4 }], ['Undertow', 1, '🌀', { dmg: 5, draw: 1 }],
+    ['Foam Guard', 1, '🫧', { block: 9 }], ['Moonlit Current', 1, '🌙', { draw: 2 }],
+    ['Riptide', 2, '🌊', { dmg: 11, weak: 1 }], ['Deep Breath', 1, '🫁', { heal: 4, block: 4 }],
+    ['Tsunami Ledger', 2, '📘', { dmg: 8, draw: 2 }], ['The Drowned Bell', 3, '🛎️', { dmg: 16, block: 10 }],
+  ],
+  thorn: [
+    ['Seedling', 0, '🌱', { block: 3, heal: 1 }], ['Briar Lash', 1, '🌿', { dmg: 6, poison: 2 }],
+    ['Barkskin', 1, '🪵', { block: 10 }], ['Pollen Drift', 1, '🌼', { weak: 2, block: 4 }],
+    ['Thornwall', 2, '🧱', { block: 16 }], ['Venom Bloom', 2, '🪷', { poison: 6 }],
+    ['Old Growth', 2, '🌳', { heal: 7, block: 6 }], ['The Verdant Verdict', 3, '⚖️', { dmg: 14, poison: 5, block: 8 }],
+  ],
+  gilt: [
+    ['Copper Cantrip', 0, '🪙', { score: 25 }], ['Gilded Edge', 1, '🗡️', { dmg: 6, score: 20 }],
+    ['Insurance', 1, '📜', { block: 8, score: 15 }], ['Compound Interest', 1, '📈', { energy: 1, score: 10 }],
+    ['Golden Parry', 2, '🛡️', { block: 12, dmg: 5 }], ['Hostile Takeover', 2, '🏦', { dmg: 12, score: 35 }],
+    ['Dividend Day', 2, '💰', { draw: 2, score: 30 }], ['The Gilt Guillotine', 3, '👑', { dmg: 20, score: 60 }],
+  ],
+  echo: [
+    ['Soft Chime', 0, '🎵', { energy: 1 }], ['Reverberation', 1, '🔔', { dmg: 5, energy: 1 }],
+    ['Choir of One', 1, '🎤', { block: 6, draw: 1 }], ['Dissonance', 1, '🎻', { dmg: 4, vuln: 2 }],
+    ['Bell Toll', 2, '⛪', { dmg: 12 }], ['Encore', 2, '🎭', { draw: 3 }],
+    ['Resonance', 2, '〰️', { dmg: 7, block: 7, energy: 1 }], ['The Ninth Toll', 3, '9️⃣', { dmg: 18, energy: 2 }],
+  ],
+  void: [
+    ['Umbral Pin', 0, '📌', { dmg: 3, weak: 1 }], ['Cold Reading', 1, '👁️', { draw: 1, vuln: 1 }],
+    ['Grave Chill', 1, '🧊', { dmg: 6, weak: 1 }], ['Borrowed Time', 1, '⏳', { energy: 2, self: 3 }],
+    ['Event Horizon', 2, '🕳️', { dmg: 13, vuln: 1 }], ['Null Ward', 2, '🚫', { block: 14, weak: 1 }],
+    ['Starless Bargain', 2, '🌑', { dmg: 10, heal: 3, self: 2 }], ['The Last Eclipse', 3, '🌘', { dmg: 24, self: 4 }],
+  ],
+};
+const CARDS = [];
+for (const [school, list] of Object.entries(CARD_DATA))
+  for (const [name, cost, art, fx] of list)
+    CARDS.push({ id: school + ':' + name, school, name, cost, art, fx });
+const cardById = id => CARDS.find(c => c.id === id);
+
+function cardText(c) {
+  const f = c.fx, parts = [];
+  if (f.dmg) parts.push('Deal <b>' + f.dmg + '</b> damage');
+  if (f.block) parts.push('Gain <b>' + f.block + '</b> block');
+  if (f.draw) parts.push('Draw <b>' + f.draw + '</b>');
+  if (f.energy) parts.push('Gain <b>' + f.energy + '</b> energy');
+  if (f.heal) parts.push('Heal <b>' + f.heal + '</b>');
+  if (f.poison) parts.push('Apply <b>' + f.poison + '</b> poison');
+  if (f.vuln) parts.push('Warden takes <b>+' + f.vuln + '</b> per hit');
+  if (f.weak) parts.push('Warden deals <b>−' + f.weak * 2 + '</b> damage');
+  if (f.score) parts.push('<b>+' + f.score + '</b> score');
+  if (f.self) parts.push('Lose <b>' + f.self + '</b> ♥');
+  return parts.join('. ') + '.';
+}
+
+/* ================= 12 relics: each bends a rule ================= */
+const RELICS = [
+  { id: 'brass-key', art: '🗝️', name: 'Brass Key', text: '+1 energy every turn.', fx: s => { s.maxEnergy += 1; } },
+  { id: 'moth-lantern', art: '🏮', name: 'Moth Lantern', text: 'Draw +1 card each turn.', fx: s => { s.handSize += 1; } },
+  { id: 'iron-rosary', art: '📿', name: 'Iron Rosary', text: 'Start each duel with 10 block.', fx: s => { s.startBlock += 10; } },
+  { id: 'cracked-mirror', art: '🪞', name: 'Cracked Mirror', text: 'The first card each turn costs 1 less.', fx: s => { s.firstDiscount = true; } },
+  { id: 'tide-pearl', art: '🦪', name: 'Tide Pearl', text: 'Tide cards also heal 1.', fx: s => { s.tideHeal = true; } },
+  { id: 'ember-heart', art: '🧡', name: 'Ember Heart', text: 'Ember cards deal +2 damage.', fx: s => { s.emberPlus += 2; } },
+  { id: 'thorn-crown', art: '👑', name: 'Thorn Crown', text: 'Poison ticks for +2.', fx: s => { s.poisonPlus += 2; } },
+  { id: 'gilt-abacus', art: '🧮', name: 'Gilt Abacus', text: 'Score gains are worth +50%.', fx: s => { s.scoreMult = 1.5; } },
+  { id: 'echo-shell', art: '🐚', name: 'Echo Shell', text: 'Echo chains grant +2 energy instead of +1.', fx: s => { s.echoChain = 2; } },
+  { id: 'void-lens', art: '🔭', name: 'Void Lens', text: 'Void cards draw a card when chained.', fx: s => { s.voidDraw = true; } },
+  { id: 'pilgrim-flask', art: '🍶', name: "Pilgrim's Flask", text: 'Heal 8 after every duel. +10 max ♥.', fx: s => { s.maxHp += 10; s.hp += 10; s.afterHeal += 8; } },
+  { id: 'ninth-clapper', art: '🔕', name: 'The Ninth Clapper', text: 'House rules also pay you 30 score a turn.', fx: s => { s.rulePay = true; } },
+];
+
+/* ================= 9 house rules: the transplanted layer =================
+   One rule per round, announced before the duel. Each changes what a
+   card is worth, so the right play changes with the rule. */
+const HOUSE_RULES = [
+  { id: 'mirror-night', name: 'Mirror Night', text: 'Costs flip: 0-cost cards cost 1, 3-cost cards cost 1.',
+    cost: (c, base) => base === 0 ? 1 : base === 3 ? 1 : base },
+  { id: 'ember-tithe', name: 'Ember Tithe', text: 'Ember cards cost 1 less and deal +2; Tide cards cost 1 more.',
+    cost: (c, base) => c.school === 'ember' ? Math.max(0, base - 1) : c.school === 'tide' ? base + 1 : base,
+    dmg: c => c.school === 'ember' ? 2 : 0 },
+  { id: 'glass-table', name: 'The Glass Table', text: 'All damage +3, but block is halved.',
+    dmg: () => 3, blockMult: 0.5 },
+  { id: 'silent-choir', name: 'Silent Choir', text: 'Echo cards are doubled; every other school deals −2.',
+    dmg: c => c.school === 'echo' ? (c.fx.dmg || 0) : -2 },
+  { id: 'gilt-hour', name: 'The Gilt Hour', text: 'Gilt cards score triple; non-Gilt cards score nothing.',
+    scoreMult: c => c.school === 'gilt' ? 3 : 0 },
+  { id: 'thorn-market', name: 'Thorn Market', text: 'Poison never fades and ticks twice; healing is forbidden.',
+    poisonTwice: true, noHeal: true },
+  { id: 'low-tide', name: 'Low Tide', text: 'You draw 2 fewer cards, but every card deals +2.',
+    handDelta: -2, dmg: () => 2 },
+  { id: 'borrowed-bells', name: 'Borrowed Bells', text: '+2 energy, but each card you play costs 1 ♥.',
+    energyDelta: 2, playSelf: 1 },
+  { id: 'void-confession', name: 'Void Confession', text: 'Void cards cost 0; the Warden hits +4 harder.',
+    cost: (c, base) => c.school === 'void' ? 0 : base, enemyPlus: 4 },
+];
+
+/* ================= 8 wardens ================= */
+const WARDENS = [
+  { face: '🦉', name: 'Sister Vesper', title: 'keeper of the first bell', hp: 42, atk: [6, 8, 5] },
+  { face: '🦊', name: 'The Gilt Fox', title: 'auditor of small debts', hp: 54, atk: [7, 10, 6] },
+  { face: '🐙', name: 'Mother Undertow', title: 'she counts in tides', hp: 66, atk: [8, 8, 12] },
+  { face: '🦌', name: 'The Thorn Hart', title: 'crowned in briars', hp: 78, atk: [9, 13, 7] },
+  { face: '🦇', name: 'Canon Echo', title: 'he answers himself', hp: 92, atk: [10, 10, 15] },
+  { face: '🐺', name: 'The Ember Wolf', title: 'it ate the winter', hp: 108, atk: [12, 16, 9] },
+  { face: '🦑', name: 'The Void Confessor', title: 'absolution, withheld', hp: 126, atk: [13, 13, 19] },
+  { face: '👹', name: 'The Ninth Warden', title: 'the bell tolls for the house', hp: 150, atk: [15, 20, 12] },
+];
+const STARTER_DECK = ['ember:Spark Jab', 'ember:Cinder Arc', 'tide:Ripple', 'tide:Foam Guard',
+  'thorn:Briar Lash', 'gilt:Copper Cantrip', 'echo:Soft Chime', 'void:Umbral Pin',
+  'ember:Kiln Fist', 'tide:Undertow'];
+
+/* ================= state ================= */
+const $ = id => document.getElementById(id);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let S = null;
+function newRun() {
+  S = {
+    hp: 60, maxHp: 60, score: 0, round: 0, deck: [...STARTER_DECK], relics: [],
+    maxEnergy: 3, handSize: 5, startBlock: 0, firstDiscount: false, tideHeal: false,
+    emberPlus: 0, poisonPlus: 0, scoreMult: 1, echoChain: 1, voidDraw: false,
+    afterHeal: 0, rulePay: false, seen: new Set(STARTER_DECK), played: {},
+    stats: { dmg: 0, block: 0, chains: 0, cards: 0, taken: 0, healed: 0, ruleScore: 0 },
+    bellClicks: 0, golden: false, muted: false, log: [],
+  };
+}
+let B = null; // battle state
+
+/* ================= tiny synth (original WebAudio sfx) ================= */
+let AC = null;
+function tone(freq, dur, type, gain) {
+  if (!S || S.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.08, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+  } catch (e) { /* audio is decoration */ }
+}
+const sfx = {
+  play: () => tone(520, 0.12, 'triangle'), hit: () => tone(160, 0.18, 'sawtooth', 0.06),
+  block: () => tone(300, 0.14, 'square', 0.04), chain: () => { tone(660, 0.15); setTimeout(() => tone(880, 0.2), 90); },
+  bell: () => tone(392, 0.9, 'sine', 0.12), win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.4), i * 140)),
+  lose: () => [392, 330, 262].forEach((f, i) => setTimeout(() => tone(f, 0.5), i * 200)),
+};
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('on', el.id === id));
+}
+function logLine(text, dim) {
+  S.log.unshift({ text, dim: !!dim });
+  S.log = S.log.slice(0, 11);
+  $('ledger-lines').innerHTML = S.log.map(l =>
+    '<div class="' + (l.dim ? 'dim' : '') + '">' + l.text + '</div>').join('');
+}
+function floatNum(text, color, x, y) {
+  const el = document.createElement('div');
+  el.className = 'float-num'; el.textContent = text; el.style.color = color;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  $('arena').appendChild(el);
+  if (window.gsap) gsap.to(el, { y: -64, opacity: 0, duration: 1.1, onComplete: () => el.remove() });
+  else setTimeout(() => el.remove(), 900);
+}
+function addScore(n, why) {
+  const gained = Math.round(n * S.scoreMult);
+  S.score += gained;
+  if (why) logLine('+' + gained + ' score — ' + why);
+  return gained;
+}
+
+/* ================= battle flow ================= */
+function rule() { return HOUSE_RULES[S.round % HOUSE_RULES.length]; }
+function effCost(card) {
+  let base = card.cost;
+  const r = rule();
+  if (r.cost) base = r.cost(card, base);
+  if (S.firstDiscount && B && B.playedThisTurn === 0) base = Math.max(0, base - 1);
+  return base;
+}
+function startDuel() {
+  const w = WARDENS[S.round];
+  B = {
+    warden: w, whp: w.hp, wmax: w.hp, block: S.startBlock, energy: 0,
+    draw: shuffle([...S.deck]), hand: [], discard: [], turn: 0,
+    vuln: 0, weak: 0, poison: 0, intentIdx: 0, playedThisTurn: 0,
+    schoolCount: {}, chainLevel: 1, over: false,
+  };
+  show('battle');
+  logLine('— Duel ' + (S.round + 1) + ': ' + w.name + ' —', true);
+  logLine('House rule: ' + rule().name, true);
+  startTurn();
+}
+function drawCards(n) {
+  for (let i = 0; i < n; i++) {
+    if (!B.draw.length) { B.draw = shuffle(B.discard); B.discard = []; }
+    if (!B.draw.length) return;
+    const id = B.draw.pop();
+    B.hand.push(id); S.seen.add(id);
+  }
+}
+function intent() {
+  const w = B.warden, kind = B.intentIdx % 4;
+  if (kind === 2) return { kind: 'guard', label: '🛡️ will guard (+12 block to itself, heals 4)' };
+  if (kind === 3) return { kind: 'curse', label: '🌀 will curse (your next hand is 1 smaller)' };
+  const base = w.atk[B.intentIdx % w.atk.length];
+  const dmg = Math.max(0, base + (rule().enemyPlus || 0) - B.weak * 2);
+  return { kind: 'attack', dmg, label: '⚔️ will strike for <b>' + dmg + '</b>' };
+}
+function startTurn() {
+  B.turn++; B.playedThisTurn = 0; B.schoolCount = {}; B.chainLevel = 1;
+  B.energy = S.maxEnergy + (rule().energyDelta || 0);
+  if (S.rulePay) { S.stats.ruleScore += addScore(30, 'house rule toll'); }
+  let n = S.handSize + (rule().handDelta || 0) - (B.cursed ? 1 : 0);
+  B.cursed = false;
+  drawCards(Math.max(1, n));
+  render();
+}
+function damageWarden(amount, source) {
+  if (amount <= 0 || B.over) return;
+  const total = amount + B.vuln;
+  B.whp -= total; S.stats.dmg += total;
+  floatNum('-' + total, '#ffb59d', 300 + Math.random() * 120, 130);
+  sfx.hit();
+  if (window.gsap) gsap.fromTo('#warden-face', { x: -7 }, { x: 0, duration: 0.35, ease: 'elastic.out(1,0.35)' });
+  logLine(source + ' hits for ' + total);
+  if (B.whp <= 0) duelWon();
+}
+function gainBlock(amount) {
+  const mult = rule().blockMult || 1;
+  const gained = Math.floor(amount * mult);
+  B.block += gained; S.stats.block += gained;
+  if (gained) { floatNum('+' + gained + ' 🛡️', '#9fd8ff', 180, 300); sfx.block(); }
+}
+function heal(amount) {
+  if (rule().noHeal) { logLine('Thorn Market forbids healing', true); return; }
+  const real = Math.min(amount, S.maxHp - S.hp);
+  S.hp += real; S.stats.healed += real;
+  if (real) floatNum('+' + real + ' ♥', '#a7e08a', 180, 260);
+}
+function playCard(index) {
+  if (!B || B.over) return;
+  const id = B.hand[index]; if (!id) return;
+  const card = cardById(id), cost = effCost(card);
+  if (cost > B.energy) { logLine('Not enough energy for ' + card.name, true); return; }
+  B.energy -= cost; B.hand.splice(index, 1); B.discard.push(id);
+  B.playedThisTurn++; S.stats.cards++;
+  S.played[id] = (S.played[id] || 0) + 1;
+  const r = rule(), f = card.fx;
+  sfx.play();
+  if (r.playSelf) { S.hp -= r.playSelf; logLine('Borrowed Bells tolls 1 ♥', true); }
+  if (f.dmg) {
+    let dmg = f.dmg + (r.dmg ? r.dmg(card) : 0) + (card.school === 'ember' ? S.emberPlus : 0);
+    damageWarden(Math.max(0, dmg), card.name);
+  }
+  if (f.block) gainBlock(f.block);
+  if (f.heal) heal(f.heal);
+  if (f.energy) B.energy += f.energy;
+  if (f.poison) { B.poison += f.poison; logLine(card.name + ' poisons (' + B.poison + ' total)'); }
+  if (f.vuln) B.vuln += f.vuln;
+  if (f.weak) B.weak += f.weak;
+  if (f.score) {
+    const mult = r.scoreMult ? r.scoreMult(card) : 1;
+    if (mult > 0) addScore(f.score * mult, card.name); else logLine(card.name + ' scores nothing under ' + r.name, true);
+  }
+  if (f.self) { S.hp -= f.self; logLine(card.name + ' costs ' + f.self + ' ♥', true); }
+  if (card.school === 'tide' && S.tideHeal) heal(1);
+  if (f.draw) drawCards(f.draw);
+  /* same-school chain: the deck-building core */
+  B.schoolCount[card.school] = (B.schoolCount[card.school] || 0) + 1;
+  if (B.schoolCount[card.school] >= 2) triggerChain(card.school);
+  if (S.hp <= 0) return duelLost();
+  render();
+}
+function triggerChain(school) {
+  B.chainLevel++; S.stats.chains++;
+  sfx.chain();
+  logLine('⛓️ ' + SCHOOLS[school].combo + ' (chain ×' + B.chainLevel + ')');
+  addScore(15 * B.chainLevel, 'chain ×' + B.chainLevel);
+  if (school === 'ember') damageWarden(3, 'Ember chain');
+  if (school === 'tide') drawCards(1);
+  if (school === 'thorn') gainBlock(5);
+  if (school === 'gilt') addScore(40, 'Gilt chain');
+  if (school === 'echo') B.energy += S.echoChain;
+  if (school === 'void') { B.weak += 1; if (S.voidDraw) drawCards(1); }
+}
+function endTurn() {
+  if (!B || B.over) return;
+  /* poison ticks before the Warden acts */
+  if (B.poison > 0) {
+    const ticks = rule().poisonTwice ? 2 : 1;
+    for (let i = 0; i < ticks && !B.over; i++)
+      damageWarden(B.poison + S.poisonPlus, 'Poison');
+    if (!rule().poisonTwice) B.poison = Math.max(0, B.poison - 1);
+    if (B.over) return;
+  }
+  const it = intent();
+  if (it.kind === 'attack') {
+    const through = Math.max(0, it.dmg - B.block);
+    B.block = Math.max(0, B.block - it.dmg);
+    S.hp -= through; S.stats.taken += through;
+    logLine(B.warden.name + ' strikes for ' + it.dmg + (through ? ' — ' + through + ' through!' : ' — fully blocked'));
+    floatNum(through ? '-' + through + ' ♥' : 'Blocked!', through ? '#ff8a7a' : '#9fd8ff', 170, 240);
+    sfx.hit();
+  } else if (it.kind === 'guard') {
+    B.whp = Math.min(B.wmax, B.whp + 4);
+    logLine(B.warden.name + ' guards and mends 4', true);
+  } else {
+    B.cursed = true;
+    logLine(B.warden.name + ' curses your next hand', true);
+  }
+  B.intentIdx++;
+  B.discard.push(...B.hand); B.hand = [];
+  if (S.hp <= 0) return duelLost();
+  startTurn();
+}
+function duelWon() {
+  B.over = true;
+  const bonus = 120 + S.round * 40 + Math.max(0, S.hp);
+  addScore(bonus, B.warden.name + ' defeated');
+  sfx.win();
+  logLine('🏆 ' + B.warden.name + ' falls!');
+  if (S.afterHeal) heal(S.afterHeal);
+  render();
+  setTimeout(() => { S.round >= 7 ? settle(true) : draft(); }, 1100);
+}
+function duelLost() {
+  B.over = true; sfx.lose();
+  render();
+  setTimeout(() => settle(false), 900);
+}
+
+/* ================= render ================= */
+function render() {
+  if (!B) return;
+  const w = B.warden, r = rule();
+  $('hud-hp').textContent = '♥ ' + Math.max(0, S.hp) + ' / ' + S.maxHp;
+  $('hud-block').textContent = B.block ? '🛡️ ' + B.block : '';
+  $('hud-round').textContent = (S.round + 1) + ' / 8';
+  $('hud-score').textContent = S.score;
+  $('hud-chain').textContent = '×' + B.chainLevel;
+  $('rule-name').textContent = '⚖️ ' + r.name;
+  $('rule-text').textContent = r.text;
+  $('relic-strip').textContent = S.relics.length
+    ? S.relics.map(id => RELICS.find(x => x.id === id).art).join(' ') : '— none yet —';
+  $('warden-face').textContent = w.face;
+  $('warden-name').textContent = w.name;
+  $('warden-title').textContent = w.title + ' · turn ' + B.turn +
+    (B.poison ? ' · ☠️ poison ' + B.poison : '') + (B.vuln ? ' · 🎯 +' + B.vuln + '/hit' : '') +
+    (B.weak ? ' · 💤 −' + B.weak * 2 + ' dmg' : '');
+  $('warden-fill').style.width = Math.max(0, B.whp / B.wmax * 100) + '%';
+  $('warden-hp').textContent = Math.max(0, B.whp) + ' / ' + B.wmax + ' ♥';
+  $('intent').innerHTML = 'Intent: ' + intent().label;
+  /* the Warden's hand: face-down cards, the glowing one is next to play */
+  $('opp-hand').innerHTML = [0, 1, 2, 3, 4].map(i =>
+    '<div class="back' + (i === B.intentIdx % 5 ? ' next' : '') + '">🔔</div>').join('') +
+    '<span style="align-self:center;font-size:12px;color:#b39b63">Warden\'s hand</span>';
+  const it = intent();
+  $('forecast').innerHTML = it.kind === 'attack'
+    ? 'Forecast if you end turn now: take <b>' + Math.max(0, it.dmg - B.block) +
+      '</b> damage (block ' + B.block + ' absorbs ' + Math.min(B.block, it.dmg) + ')' +
+      (B.poison ? ' · poison deals <b>' + (B.poison + S.poisonPlus) + '</b> first' : '')
+    : 'Forecast: no damage incoming — spend energy freely' +
+      (B.poison ? ' · poison deals <b>' + (B.poison + S.poisonPlus) + '</b>' : '');
+  $('energy').textContent = '⚡'.repeat(Math.max(0, B.energy)) || '·';
+  $('draw-n').textContent = B.draw.length;
+  $('discard-n').textContent = B.discard.length;
+  /* school taxonomy strip: deck composition + codex completion */
+  $('school-lines').innerHTML = Object.entries(SCHOOLS).map(([key, sc]) => {
+    const inDeck = S.deck.filter(id => id.startsWith(key + ':')).length;
+    const seen = [...S.seen].filter(id => id.startsWith(key + ':')).length;
+    const chained = B.schoolCount[key] || 0;
+    return '<div class="school-line"><span style="color:' + sc.color + '">' + sc.icon + ' ' + sc.name +
+      (chained ? ' ⛓️×' + chained : '') + '</span><span>deck ' + inDeck + ' · codex ' + seen + '/8</span></div>';
+  }).join('');
+  $('hand').innerHTML = B.hand.map((id, i) => {
+    const c = cardById(id), cost = effCost(c), sc = SCHOOLS[c.school];
+    return '<div class="card' + (cost > B.energy ? ' unplayable' : '') + '" data-i="' + i +
+      '" style="border-color:' + sc.color + '">' +
+      '<div class="cost' + (cost === 0 ? ' free' : '') + '">' + cost + '</div>' +
+      '<div class="school" style="color:' + sc.color + '">' + sc.icon + ' ' + sc.name + '</div>' +
+      '<div class="cname">' + c.name + '</div><div class="art">' + c.art + '</div>' +
+      '<div class="text">' + cardText(c) + '</div>' +
+      '<div class="combo">2nd ' + sc.name + ' this turn chains</div></div>';
+  }).join('');
+  document.querySelectorAll('.card').forEach(el =>
+    el.addEventListener('click', () => playCard(Number(el.dataset.i))));
+  if (window.gsap) gsap.from('#hand .card', { y: 46, rotationY: 70, opacity: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' });
+}
+
+/* ================= draft: choose 1 of 3 (cards, then relics) ================= */
+function draft() {
+  const relicRound = S.round % 2 === 1;
+  show('draft');
+  $('draft-banner').textContent = 'Warden ' + (S.round + 1) + ' of 8 defeated · ♥ ' + S.hp + ' · score ' + S.score;
+  if (relicRound) {
+    const pool = shuffle(RELICS.filter(x => !S.relics.includes(x.id))).slice(0, 3);
+    $('draft-title').textContent = 'Claim a relic';
+    $('draft-sub').textContent = 'Relics bend the rules for the rest of the climb. Next house rule: ' +
+      HOUSE_RULES[(S.round + 1) % 9].name + ' — ' + HOUSE_RULES[(S.round + 1) % 9].text;
+    $('draft-choices').innerHTML = pool.map((x, i) =>
+      '<div class="choice" data-i="' + i + '"><div class="tag">Relic</div><div class="art">' + x.art +
+      '</div><div class="cname">' + x.name + '</div><div class="text">' + x.text + '</div></div>').join('');
+    document.querySelectorAll('.choice').forEach(el => el.addEventListener('click', () => {
+      const pick = pool[Number(el.dataset.i)];
+      S.relics.push(pick.id); pick.fx(S);
+      logLine('Relic claimed: ' + pick.art + ' ' + pick.name);
+      sfx.bell(); nextDuel();
+    }));
+  } else {
+    const pool = shuffle([...CARDS]).slice(0, 3);
+    $('draft-title').textContent = 'Draft a card into your deck';
+    $('draft-sub').textContent = 'Your deck holds ' + S.deck.length + ' cards. Same-school pairs chain, ' +
+      'so draft toward a school — next house rule: ' + HOUSE_RULES[(S.round + 1) % 9].name +
+      ' (' + HOUSE_RULES[(S.round + 1) % 9].text + ')';
+    $('draft-choices').innerHTML = pool.map((c, i) => {
+      const sc = SCHOOLS[c.school];
+      return '<div class="choice" data-i="' + i + '" style="border-color:' + sc.color + '">' +
+        '<div class="tag" style="color:' + sc.color + '">' + sc.icon + ' ' + sc.name + ' · cost ' + c.cost + '</div>' +
+        '<div class="art">' + c.art + '</div><div class="cname">' + c.name + '</div>' +
+        '<div class="text">' + cardText(c) + '<br><i>' + sc.combo + '</i></div></div>';
+    }).join('');
+    document.querySelectorAll('.choice').forEach(el => el.addEventListener('click', () => {
+      const pick = pool[Number(el.dataset.i)];
+      S.deck.push(pick.id); S.seen.add(pick.id);
+      logLine('Drafted ' + pick.art + ' ' + pick.name + ' (' + SCHOOLS[pick.school].name + ')');
+      sfx.chain(); nextDuel();
+    }));
+  }
+}
+function nextDuel() { S.round++; startDuel(); }
+
+/* ================= codex: the taxonomy collection ================= */
+function openCodex() {
+  show('codex');
+  const seenN = S.seen.size;
+  $('codex-banner').textContent = '48 cards · 6 schools · ' + seenN + '/48 seen (' +
+    Math.round(seenN / 48 * 100) + '%) · ' + S.relics.length + '/12 relics held';
+  $('codex-grid').innerHTML = Object.entries(SCHOOLS).map(([key, sc]) => {
+    const rows = CARDS.filter(c => c.school === key).map(c => {
+      const seen = S.seen.has(c.id), played = S.played[c.id] || 0;
+      return '<div class="row"><span class="' + (seen ? '' : 'unseen') + '">' +
+        (seen ? c.art + ' ' + c.name + ' · ' + c.cost + '⚡' : '？？？ undiscovered') +
+        '</span><span>' + (played ? 'played ×' + played : '') + '</span></div>';
+    }).join('');
+    const seen = [...S.seen].filter(id => id.startsWith(key + ':')).length;
+    return '<div class="codex-school" style="border-color:' + sc.color + '"><h3 style="color:' +
+      sc.color + '">' + sc.icon + ' ' + sc.name + ' — ' + seen + '/8</h3>' + rows +
+      '<div class="row"><i>' + sc.combo + '</i></div></div>';
+  }).join('');
+}
+
+/* ================= settlement ledger ================= */
+function settle(won) {
+  show('settle');
+  const st = S.stats;
+  const codexBonus = S.seen.size * 5, relicBonus = S.relics.length * 75;
+  const finalScore = S.score + codexBonus + relicBonus + (won ? 500 : 0);
+  $('settle-banner').textContent = '48 Cards · 6 Schools · 12 Relics · 9 House Rules · 8 Wardens';
+  $('settle-face').textContent = won ? '🔔' : WARDENS[S.round].face;
+  $('settle-title').innerHTML = won
+    ? 'The Ninth Bell <span class="gold">rings for you</span>'
+    : 'Silenced by ' + WARDENS[S.round].name;
+  $('settle-sub').textContent = won
+    ? 'All eight Wardens fall. The house keeps its rules; you kept the bell.' +
+      (S.golden ? ' And yes — the golden bell was real. 🛎️' : '')
+    : 'You fell in duel ' + (S.round + 1) + ' of 8 under the house rule “' + rule().name +
+      '”. The ledger below is what the house recorded.';
+  const rows = [
+    ['Duels won', (won ? 8 : S.round) + ' / 8'],
+    ['Damage dealt', st.dmg], ['Block raised', st.block],
+    ['Cards played', st.cards], ['School chains ⛓️', st.chains],
+    ['Damage taken', st.taken], ['Healing received', st.healed],
+    ['House-rule tolls collected', st.ruleScore],
+    ['Codex ' + S.seen.size + '/48 cards seen', '+' + codexBonus],
+    ['Relics held ' + S.relics.length + '/12', '+' + relicBonus],
+    won ? ['Victory over the house', '+500'] : ['Victory bonus', '—'],
+    ['Table score', S.score],
+  ];
+  $('settle-ledger').innerHTML = rows.map(([k, v]) =>
+    '<div class="row"><span>' + k + '</span><span>' + v + '</span></div>').join('') +
+    '<div class="row total"><span>Final score</span><span>' + finalScore + '</span></div>';
+  if (won) sfx.win(); else sfx.lose();
+}
+
+/* ================= input & init ================= */
+function startRun() { newRun(); S.log = []; startDuel(); sfx.bell(); }
+$('start-btn').addEventListener('click', startRun);
+$('again-btn').addEventListener('click', () => { show('title'); });
+$('end-btn').addEventListener('click', endTurn);
+$('draft-skip').addEventListener('click', () => { heal(6); logLine('Rested instead: +6 ♥'); nextDuel(); });
+$('codex-close').addEventListener('click', () => show(B && !B.over ? 'battle' : 'title'));
+$('bell').addEventListener('click', () => {
+  if (!S) newRun();
+  S.bellClicks++; tone(392 + S.bellClicks * 40, 0.7, 'sine', 0.1);
+  if (window.gsap) gsap.fromTo('#bell', { rotation: -9 }, { rotation: 0, duration: 0.7, ease: 'elastic.out(1,0.3)' });
+  if (S.bellClicks === 9 && !S.golden) {
+    S.golden = true; S.score += 250;
+    $('bell').textContent = '🛎️';
+    document.querySelector('#title .sub').innerHTML =
+      '🛎️ <b class="gold">The golden bell answers.</b> +250 score to start your run, keeper. ' +
+      'Nine tolls, nine house rules — the house noticed you counting.';
+  }
+});
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'm' && S) { S.muted = !S.muted; return; }
+  if (k === 'c') {
+    if ($('codex').classList.contains('on')) show(B && !B.over ? 'battle' : 'title');
+    else if (S && B) openCodex();
+    return;
+  }
+  if (!$('battle').classList.contains('on')) return;
+  if (k === 'e' || k === 'enter') endTurn();
+  const n = Number(k);
+  if (n >= 1 && n <= 7) playCard(n - 1);
+});
+$('title-schools').innerHTML = Object.values(SCHOOLS).map(sc =>
+  '<span class="school-chip" style="border-color:' + sc.color + ';color:' + sc.color + '">' +
+  sc.icon + ' ' + sc.name + ' ×8</span>').join('');
+
+/* screenshot staging: ?shot=battle|win|lose builds a real mid-run state */
+(function stage() {
+  const shot = new URLSearchParams(location.search).get('shot');
+  if (!shot) return;
+  newRun();
+  S.deck.push('ember:Pyre Waltz', 'ember:Magma Brand', 'tide:Moonlit Current',
+    'echo:Bell Toll', 'gilt:Hostile Takeover', 'thorn:Venom Bloom', 'void:Event Horizon');
+  S.deck.forEach(id => S.seen.add(id));
+  ['brass-key', 'ember-heart'].forEach(id => { S.relics.push(id); RELICS.find(r => r.id === id).fx(S); });
+  S.score = 1240; S.hp = 47;
+  if (shot === 'battle') {
+    S.round = 4; startDuel();
+    B.hand = ['ember:Pyre Waltz', 'ember:Cinder Arc', 'tide:Moonlit Current', 'echo:Bell Toll', 'gilt:Hostile Takeover', 'thorn:Venom Bloom'];
+    B.whp = 58; B.block = 9; B.poison = 4; B.vuln = 1; B.turn = 3; B.energy = 4;
+    B.schoolCount = { ember: 1 }; B.chainLevel = 2;
+    S.log = [];
+    logLine('⛓️ Ember chain: +3 damage (chain ×2)');
+    logLine('Magma Brand poisons (4 total)');
+    logLine('Canon Echo strikes for 10 — 1 through!');
+    logLine('House rule: The Gilt Hour', true);
+    render();
+  } else if (shot === 'win' || shot === 'lose') {
+    S.round = shot === 'win' ? 7 : 5;
+    S.relics.push('tide-pearl', 'gilt-abacus');
+    S.stats = { dmg: 612, block: 188, chains: 23, cards: 96, taken: 74, healed: 31, ruleScore: 180 };
+    CARDS.slice(0, 31).forEach(c => S.seen.add(c.id));
+    settle(shot === 'win');
+  }
+})();
+</script>
+</body>
+</html>
